@@ -350,7 +350,7 @@ setInterval(()=>{const c=document.getElementById('clock');if(c&&S&&!S.done&&S.t0
 function groupOf(w){return S.p.g.findIndex(g=>g[1].includes(w))}
 function render(){
   const b=$('#board');
-  const solvedHtml=S.solved.map(i=>`<div class="solved g${i}"><b>${esc(S.p.g[i][0])}</b><small style="display:block;font-size:12px;font-weight:800;opacity:.7">${['Medio','Medio','Difícil','Muy difícil'][i]}</small><span>${S.p.g[i][1].map(esc).join(', ')}</span></div>`).join('');
+  const solvedHtml=S.solved.map(i=>`<div class="solved g${i}"><b>${esc(S.p.g[i][0])}</b><small style="display:block;font-size:12px;font-weight:800;opacity:.7">${['Fácil','Medio','Difícil','Muy difícil'][i]}</small><span>${S.p.g[i][1].map(esc).join(', ')}</span></div>`).join('');
   const left=S.order.filter(w=>!S.solved.includes(groupOf(w)));
   let rows='';
   for(let r=0;r<left.length;r+=4){rows+='<div class="row">'+left.slice(r,r+4).map(w=>`<button class="tile${w.length>9?' sm':''}" aria-pressed="${S.sel.includes(w)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')+'</div>'}
@@ -474,7 +474,7 @@ $('#tArch').onclick=openArch;
 $('#archList').addEventListener('click',e=>{const b=e.target.closest('.pz');if(!b)return;$('#sArch').classList.remove('on');playDay(+b.dataset.n);setTab(+b.dataset.n===todayIdx()?'#tDay':null)});
 
 // Maker
-const LV=['Medio','Medio','Difícil','Muy difícil'];
+const LV=['Fácil','Medio','Difícil','Muy difícil'];
 $('#makeGroups').innerHTML=LV.map((l,i)=>`<div class="grp g${i}"><label for="mg${i}">Grupo ${i+1} · ${l}</label><input id="mg${i}" placeholder="Qué tienen en común" maxlength="40"><div class="words">${[0,1,2,3].map(j=>`<input id="mw${i}${j}" placeholder="Palabra ${j+1}" maxlength="16" aria-label="Grupo ${i+1}, palabra ${j+1}">`).join('')}</div></div>`).join('');
 const draft=store.get('draft',null);
 if(draft){$('#mName').value=draft.by||'';draft.g.forEach((g,i)=>{$('#mg'+i).value=g[0];g[1].forEach((w,j)=>$('#mw'+i+j).value=w)})}
