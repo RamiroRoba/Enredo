@@ -13,3 +13,7 @@ create policy "todos leen" on public.enredo_results for select to anon using (tr
 create policy "cada uno añade su resultado" on public.enredo_results for insert to anon
   with check (created_at > now() - interval '1 minute');
 grant select, insert on public.enredo_results to anon;
+
+-- Desde el 16/12/2026: cuentas con apodo y contraseña. Los resultados solo se guardan con la
+-- función enredo_submit (requiere sesión) y solo para el día actual. Ver migraciones en Supabase:
+-- enredo_results_secs, enredo_only_current_day, enredo_accounts, enredo_today_search_path.
