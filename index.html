@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:dark;
 --bg:#0f4c5c;--bg2:#0a2b33;--tile:#fffaf0;--tile-ink:#16323a;--sel:#16323a;--sel-ink:#fffaf0;
 --ink:#fffaf0;--muted:#b9d6da;--soft:rgba(255,255,255,.1);--line:rgba(255,250,240,.6);
@@ -337,12 +338,12 @@ function start(p,meta){
   const saved=key?store.get('g:'+key,null):null;
   S={p,key,label:meta.label,num:meta.num,author:p.by||'',
      order:saved?saved.order:shuffle(p.g.flatMap((g,i)=>g[1].map(w=>w))),
-     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[],t0:saved?saved.t0||0:0,secs:saved?saved.secs:null,locked:saved?!!saved.locked:false};
+     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[],t0:saved?saved.t0||0:0,secs:saved?saved.secs:null,locked:saved?!!saved.locked:false,lost:saved?!!saved.lost:false,practice:saved?!!saved.practice:false,extra:saved?saved.extra||0:0};
   $('#pTitle').textContent=meta.label;
   $('#pMeta').textContent=meta.sub||'';
   render();
 }
-function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done,t0:S.t0,secs:S.secs,locked:S.locked})}
+function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done,t0:S.t0,secs:S.secs,locked:S.locked,lost:S.lost,practice:S.practice,extra:S.extra})}
 const fmt=x=>x==null?'—':Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
 function elapsed(){return S.secs!=null?S.secs:S.t0?Math.round((Date.now()-S.t0)/1000):0}
 setInterval(()=>{const c=document.getElementById('clock');if(c&&S&&!S.done&&S.t0)c.textContent=fmt(elapsed())},1000);
@@ -357,6 +358,13 @@ function render(){
   b.innerHTML=gate?`<div class="gate"><div class="gbox"><i>🔐</i><h2>Entra para jugar el reto de hoy</h2><p>Necesitas tu usuario para que el resultado cuente en el ranking. Solo se puede jugar una vez al día.</p><div class="actions"><button class="btn main" id="gNew">Crear cuenta</button><button class="btn" id="gOld">Ya tengo cuenta</button></div></div></div>`:solvedHtml+rows;
   if(gate){$('#gNew').onclick=()=>askNick(false);$('#gOld').onclick=()=>askNick(true)}
   $('#actions').style.visibility=gate?'hidden':'';$('#lives').style.visibility=gate?'hidden':'';
+  if(S.lost&&!S.done){
+    $('#lives').innerHTML=S.practice?`Modo práctica · ya no puntúa${S.extra?' · '+S.extra+' fallo'+(S.extra===1?'':'s')+' más':''}`:'';
+    $('#actions').hidden=!S.practice;$('#bGo').disabled=S.sel.length!==4;$('#bClear').disabled=!S.sel.length;
+    $('#end').innerHTML=S.practice?'':`<div class="end"><h2>Sin fallos restantes</h2><p style="margin:0">Esta vez no puntúa (0 puntos en el ranking). ¿Quieres seguir intentándolo por tu cuenta o ver la solución?</p><div class="actions" style="margin-top:12px"><button class="btn main" id="bKeep">Seguir intentándolo</button><button class="btn" id="bReveal">Ver solución</button></div></div>`;
+    if(!S.practice){$('#bKeep').onclick=()=>{S.practice=true;save();render()};$('#bReveal').onclick=()=>{finish(false);save();render()}}
+    return;
+  }
   $('#lives').innerHTML=S.done?'':'Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('')+` · ⏱ <span class="clock" id="clock">${S.t0?fmt(elapsed()):'0:00'}</span>`;
   $('#actions').hidden=S.done;
   $('#bGo').disabled=S.sel.length!==4;
@@ -386,25 +394,28 @@ $('#bGo').onclick=()=>{
   if(best===4){
     const g=gs[0];S.solved.push(g);S.sel=[];
     toast(['¡Bien!','¡Genial!','¡Crack!','¡Perfecto!'][Math.min(3,S.solved.length-1)]);
-    if(S.solved.length===4)finish(true);
+    if(S.solved.length===4)finish(!S.lost);
     save();render();
   }else{
-    S.miss++;
+    if(S.practice)S.extra++;else S.miss++;
     toast(best===3?'¡Casi! Te falta una':'No es un grupo');
     document.querySelectorAll('.tile[aria-pressed=true]').forEach(t=>{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')});
-    if(S.miss>=4){setTimeout(()=>{finish(false);save();render()},600)}
+    if(S.miss>=4&&!S.lost&&!S.practice){S.lost=true;S.secs=elapsed();S.sel=[];recordResult(false,false);setTimeout(()=>{save();render()},600)}
     save();if(S.miss<4)render();
   }
 };
 function finish(win){
-  S.done=true;S.win=win;S.sel=[];S.secs=elapsed();
+  S.done=true;S.win=win;S.sel=[];if(!S.lost)S.secs=elapsed();
   for(let i=0;i<4;i++)if(!S.solved.includes(i))S.solved.push(i);
+  if(!S.lost)recordResult(win,true);
+}
+function recordResult(win,show){
   if(S.key&&S.key.startsWith('d')&&S.num!==todayIdx()){setTimeout(()=>toast('Los retos de días anteriores son de práctica: no puntúan'),900)}
   else if(S.key&&S.key.startsWith('d')){
     const st=store.get('stats',{played:0,won:0,streak:0,best:0,last:-1});
     st.played++;if(win){st.won++;st.streak=(st.last===S.num-1?st.streak:0)+1;st.best=Math.max(st.best,st.streak)}else st.streak=0;
     st.last=S.num;store.set('stats',st);
-    postResult(S.num,S.miss,win,true,S.secs);
+    postResult(S.num,S.miss,win,show,S.secs);
   }
 }
 function shareText(){
@@ -419,6 +430,7 @@ function renderEnd(){
   if(S.locked){e.innerHTML=`<div class="end"><h2>Ya lo jugaste</h2><p style="margin:0">🔒 Tu cuenta ya jugó el reto de hoy en otro dispositivo${win?` (${S.miss} fallo${S.miss===1?'':'s'}${S.secs!=null?', '+fmt(S.secs):''})`:''}. Mañana, uno nuevo.</p><div class="actions" style="margin-top:12px"><button class="btn main" id="bRank2">Ver ranking</button><button class="btn" id="bMore">Archivo</button></div></div>`;$('#bMore').onclick=()=>openArch();$('#bRank2').onclick=()=>$('#tRank').click();return}
   const st=store.get('stats',{played:0,won:0,streak:0,best:0});
   const isDay=S.key&&S.key.startsWith('d');
+  if(S.lost&&S.solved.length===4&&S.practice&&S.guesses.length){const all=S.guesses.filter(g=>new Set(g.map(groupOf)).size===1).length===4;if(all){e.innerHTML=`<div class="end"><h2>¡Desenredado en modo práctica!</h2><p style="margin:0">Lo sacaste tras ${S.miss+S.extra} fallos. No puntúa, pero cuenta como entrenamiento 💪</p><div class="grid-emoji">${S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join('')).join('<br>')}</div><div class="actions"><button class="btn main" id="bShare">Copiar resultado</button><button class="btn" id="bRank2">Ver ranking</button></div></div>`;$('#bShare').onclick=()=>copy(shareText(),'Resultado copiado');$('#bRank2').onclick=()=>$('#tRank').click();return}}
   e.innerHTML=`<div class="end"><h2>${win?(S.miss===0?'¡Sin un fallo!':'¡Desenredado!'):'Esta vez no'}</h2>
   ${isDay&&S.num===todayIdx()?'<p class="note" style="margin:0 0 6px">🔒 Reto de hoy cerrado: solo cuenta tu primer intento. Mañana, uno nuevo.</p>':''}<p style="margin:0">${win?`Lo has resuelto con ${S.miss} fallo${S.miss===1?'':'s'} en ${fmt(S.secs)}${isDay&&S.num===todayIdx()?` · <b>${pts({win:true,misses:S.miss,secs:S.secs})} puntos</b>`:''}.`:'Ahí tienes las soluciones.'} Reta a tus amigos a hacerlo mejor.</p>
   <div class="grid-emoji">${S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join('')).join('<br>')}</div>
@@ -567,7 +579,7 @@ $('#nForm').addEventListener('submit',async e=>{
 });
 function applyServerLock(){
   const t=todayIdx(),row=rows.find(r=>r.player_id===ME&&r.day===t);if(!row)return;
-  const g=store.get('g:d'+t,null);if(g&&g.done)return;
+  const g=store.get('g:d'+t,null);if(g&&(g.done||g.lost))return;
   const p=pz(t);store.set('g:d'+t,{order:p.g.flatMap(x=>x[1]),solved:[0,1,2,3],guesses:[],miss:row.misses,done:true,t0:0,secs:row.secs,locked:true});
   if(S&&S.key==='d'+t)playDay(t);
 }
