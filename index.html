@@ -117,6 +117,30 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 .pl dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
 .pl dt{font-size:12px;opacity:.75}.pl dd{margin:0;font-weight:800}
 .clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 10px}
+.pcol{flex:1 1 0;max-width:170px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;position:relative}
+.pcol .pn{font:700 16px Fredoka,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.pcol .pp{font:700 15px Fredoka,sans-serif;background:var(--c0);color:#16323a;border-radius:999px;padding:1px 10px}
+.pcol small{font-size:12px;opacity:.75;min-height:2.4em}
+.step{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;align-content:center;font-size:22px;color:#16323a;margin-top:4px}
+.step span{font:700 26px Fredoka,sans-serif;line-height:1}
+.gold .step{height:118px;background:linear-gradient(#ffe07a,#ffc93c)}
+.silver .step{height:88px;background:linear-gradient(#eef1f4,#c9d2da)}
+.bronze .step{height:68px;background:linear-gradient(#ffc39b,#e8935f)}
+.pcol.me .pn{color:var(--c0)}
+:root[data-mode=light] .pcol.me .pn{color:#c0392b}
+.crown{position:absolute;top:-22px;font-size:24px;animation:hop 1.6s infinite}
+.av{display:inline-grid;place-items:center;border-radius:50%;background:var(--c);color:#16323a;font-family:Fredoka,sans-serif;font-weight:700;flex:none;box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c)}
+.rlist{display:grid;gap:6px;margin-top:6px}
+.rrow{display:grid;grid-template-columns:2em auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(127,160,170,.15)}
+.rrow.me{outline:2px solid var(--c0)}
+.rrow .pos{font:700 18px Fredoka,sans-serif;text-align:center;opacity:.8}
+.rinfo{display:grid;min-width:0}.rinfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rinfo small{font-size:13px;opacity:.75}
+.pill{font:700 16px Fredoka,sans-serif;background:var(--soft);border-radius:999px;padding:3px 12px}
+.champ{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#ffe07a,#ffc93c);color:#16323a;margin:6px 0 4px}
+.champ span{font-size:30px}.champ small{display:block;font-size:12px;font-weight:800;opacity:.75}.champ b{font:700 18px Fredoka,sans-serif}
+.empty{text-align:center;padding:20px 0}.empty i{font-style:normal;font-size:40px}
+@media(prefers-reduced-motion:reduce){.crown{animation:none}}
 .err{color:#e0463a;font-weight:800;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -563,22 +587,31 @@ function renderRank(){
   }
   const top=nick()?`<p class="note">Juegas como <b>${esc(nick())}</b> · <button class="tab" id="nEdit" style="min-height:32px">Cerrar sesión</button></p>`:`<p><button class="btn main" id="nEdit">Crear cuenta o entrar</button></p>`;
   const win=lastWinner(t,names);
-  const banner=win?`<div class="grp g0" style="color:#16323a;text-align:center;font-weight:800">🏆 Ganador de la semana pasada: ${win}</div>`:'';
+  const banner=win?`<div class="champ"><span>🏆</span><div><small>Campeón de la semana pasada</small><b>${win}</b></div></div>`:'';
   const head=top+banner+(rankMode==='week'?`<p class="note">Semana del ${dayDate(weekStart(t)).toLocaleDateString('es',{day:'numeric',month:'long'})} · se reinicia cada lunes</p>`:'');
-  if(!list.length){body.innerHTML=head+`<p>${rankMode==='today'?'Nadie ha terminado el reto de hoy todavía. ¡Sé el primero!':rankMode==='week'?'Nadie ha puntuado esta semana todavía.':'Todavía no hay resultados.'}</p>`}
-  else body.innerHTML=head+list.map((x,i)=>{
-    const me=x.player_id===ME,name=esc(names[x.player_id]||'Jugador')+(me?' (tú)':'');
-    if(rankMode==='today'){
-      const tm=new Date(x.created_at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
-      return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.win?(x.misses===0?'Sin fallos':x.misses+' fallo'+(x.misses===1?'':'s'))+(x.secs!=null?' · ⏱ '+fmt(x.secs):''):'No lo resolvió'} · ${tm}</small></span><span class="pt">${pts(x)}</span></div>`;
-    }
-    return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.w} de ${x.n} resueltos</small></span><span class="pt">${x.p}</span></div>`;
-  }).join('');
+  if(!list.length){body.innerHTML=head+`<div class="empty"><i>🏁</i><p>${rankMode==='today'?'Nadie ha terminado el reto de hoy todavía. ¡Sé el primero!':rankMode==='week'?'Nadie ha puntuado esta semana todavía.':'Todavía no hay resultados.'}</p></div>`}
+  else{
+    const info=x=>{
+      const id=x.player_id,me=id===ME,name=names[id]||'Jugador';
+      if(rankMode==='today')return {id,me,name,p:pts(x),sub:x.win?(x.misses===0?'Sin fallos':x.misses+' fallo'+(x.misses===1?'':'s'))+(x.secs!=null?' · ⏱ '+fmt(x.secs):''):'No lo resolvió'};
+      return {id,me,name,p:x.p,sub:`${x.w} de ${x.n} resueltos`};
+    };
+    const L=list.map(info),pod=L.slice(0,3),rest=L.slice(3);
+    const order=pod.length===3?[pod[1],pod[0],pod[2]]:pod.length===2?[pod[1],pod[0]]:[pod[0]];
+    const pc=[ 'gold','silver','bronze'];
+    body.innerHTML=head+`<div class="podium">${order.map(x=>{const i=L.indexOf(x);return `<div class="pcol ${pc[i]}${x.me?' me':''}">
+      ${i===0?'<span class="crown">👑</span>':''}${avatar(x.id,x.name,i===0?64:52)}
+      <b class="pn">${esc(x.name)}${x.me?' (tú)':''}</b><span class="pp">${x.p} pts</span><small>${esc(x.sub)}</small>
+      <div class="step">${['🥇','🥈','🥉'][i]}<span>${i+1}</span></div></div>`}).join('')}</div>`+
+      (rest.length?`<div class="rlist">${rest.map((x,k)=>`<div class="rrow${x.me?' me':''}"><span class="pos">${k+4}</span>${avatar(x.id,x.name,40)}<span class="rinfo"><b>${esc(x.name)}${x.me?' (tú)':''}</b><small>${esc(x.sub)}</small></span><span class="pill">${x.p}</span></div>`).join('')}</div>`:'');
+  }
   $('#nEdit').onclick=()=>{if(nick()){store.set('auth',null);ME=PID;toast('Sesión cerrada');askNick(true)}else askNick()}
 }
 $('#tRank').onclick=()=>{setTab('#tRank');openSheet('#sRank');renderRank();loadRank()};
 function setRank(m){rankMode=m;[['today','#rToday'],['week','#rWeek'],['all','#rAll']].forEach(([k,id])=>$(id).setAttribute('aria-pressed',k===m));renderRank()}
 $('#rToday').onclick=()=>setRank('today');$('#rWeek').onclick=()=>setRank('week');$('#rAll').onclick=()=>setRank('all');
+const AV=['#ffc93c','#ff7a59','#4fd1c5','#c38bf0','#6fa8ff','#ff8fb1','#9be15d','#f6a04d'];
+function avatar(id,name,size){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;const col=AV[Math.abs(h)%AV.length];const ini=(String(name).trim()[0]||'?').toUpperCase();return `<span class="av" style="--c:${col};width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px">${esc(ini)}</span>`}
 function dayDate(n){const d=new Date(EPOCH);d.setDate(d.getDate()+n);return d}
 function weekStart(n){return n-((dayDate(n).getDay()+6)%7)}
 function lastWinner(t,names){
