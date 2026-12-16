@@ -141,6 +141,9 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 .champ span{font-size:30px}.champ small{display:block;font-size:12px;font-weight:800;opacity:.75}.champ b{font:700 18px Fredoka,sans-serif}
 .empty{text-align:center;padding:20px 0}.empty i{font-style:normal;font-size:40px}
 @media(prefers-reduced-motion:reduce){.crown{animation:none}}
+.gate{border-radius:18px;background:var(--panel);color:var(--panel-ink);padding:26px 18px;text-align:center;min-height:300px;display:grid;place-items:center}
+.gate i{font-style:normal;font-size:44px}.gate h2{font:700 24px/1.15 Fredoka,sans-serif;margin:6px 0}.gate p{margin:0 0 14px}
+.gate .btn{color:var(--panel-ink);border-color:currentColor}.gate .btn.main{color:#16323a}
 .err{color:#e0463a;font-weight:800;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -350,7 +353,10 @@ function render(){
   const left=S.order.filter(w=>!S.solved.includes(groupOf(w)));
   let rows='';
   for(let r=0;r<left.length;r+=4){rows+='<div class="row">'+left.slice(r,r+4).map(w=>`<button class="tile${w.length>9?' sm':''}" aria-pressed="${S.sel.includes(w)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')+'</div>'}
-  b.innerHTML=solvedHtml+rows;
+  const gate=!nick()&&S.key==='d'+todayIdx()&&!S.done;
+  b.innerHTML=gate?`<div class="gate"><div class="gbox"><i>🔐</i><h2>Entra para jugar el reto de hoy</h2><p>Necesitas tu usuario para que el resultado cuente en el ranking. Solo se puede jugar una vez al día.</p><div class="actions"><button class="btn main" id="gNew">Crear cuenta</button><button class="btn" id="gOld">Ya tengo cuenta</button></div></div></div>`:solvedHtml+rows;
+  if(gate){$('#gNew').onclick=()=>askNick(false);$('#gOld').onclick=()=>askNick(true)}
+  $('#actions').style.visibility=gate?'hidden':'';$('#lives').style.visibility=gate?'hidden':'';
   $('#lives').innerHTML=S.done?'':'Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('')+` · ⏱ <span class="clock" id="clock">${S.t0?fmt(elapsed()):'0:00'}</span>`;
   $('#actions').hidden=S.done;
   $('#bGo').disabled=S.sel.length!==4;
@@ -551,7 +557,7 @@ $('#nForm').addEventListener('submit',async e=>{
     if(!r.ok){const m=await rpcErr(r);$('#aErr').textContent=AERR[m]||'No se pudo conectar. Inténtalo de nuevo.';return}
     const d=(await r.json())[0];
     store.set('auth',{id:d.player_id,token:d.token,nick:d.nick});ME=d.player_id;$('#pIn').value='';
-    $('#sNick').classList.remove('on');toast('¡Hola, '+d.nick+'!');
+    $('#sNick').classList.remove('on');toast('¡Hola, '+d.nick+'!');if(S)render();
     await loadRank();applyServerLock();
     const p=pending;pending=[];p.forEach(x=>postResult(...x));
     if(!p.length)syncLocal();
@@ -605,7 +611,7 @@ function renderRank(){
       <div class="step">${['🥇','🥈','🥉'][i]}<span>${i+1}</span></div></div>`}).join('')}</div>`+
       (rest.length?`<div class="rlist">${rest.map((x,k)=>`<div class="rrow${x.me?' me':''}"><span class="pos">${k+4}</span>${avatar(x.id,x.name,40)}<span class="rinfo"><b>${esc(x.name)}${x.me?' (tú)':''}</b><small>${esc(x.sub)}</small></span><span class="pill">${x.p}</span></div>`).join('')}</div>`:'');
   }
-  $('#nEdit').onclick=()=>{if(nick()){store.set('auth',null);ME=PID;toast('Sesión cerrada');askNick(true)}else askNick()}
+  $('#nEdit').onclick=()=>{if(nick()){store.set('auth',null);ME=PID;toast('Sesión cerrada');if(S)render();askNick(true)}else askNick()}
 }
 $('#tRank').onclick=()=>{setTab('#tRank');openSheet('#sRank');renderRank();loadRank()};
 function setRank(m){rankMode=m;[['today','#rToday'],['week','#rWeek'],['all','#rAll']].forEach(([k,id])=>$(id).setAttribute('aria-pressed',k===m));renderRank()}
