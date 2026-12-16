@@ -17,13 +17,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#0f4c5c,#0a2b33);--bg2:light-dark(#0b3d4a,#071f25);
---tile:light-dark(#fffaf0,#f3ecdf);--tile-ink:#16323a;--sel:#16323a;--sel-ink:#fffaf0;
---ink:#fffaf0;--muted:light-dark(#b9d6da,#95b6bb);
+:root{color-scheme:dark;
+--bg:#0f4c5c;--bg2:#0a2b33;--tile:#fffaf0;--tile-ink:#16323a;--sel:#16323a;--sel-ink:#fffaf0;
+--ink:#fffaf0;--muted:#b9d6da;--soft:rgba(255,255,255,.1);--line:rgba(255,250,240,.6);
 --c0:#ffc93c;--c1:#ff7a59;--c2:#4fd1c5;--c3:#c38bf0;
---panel:light-dark(#fffaf0,#12323a);--panel-ink:light-dark(#16323a,#fffaf0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--panel:#133a44;--panel-ink:#fffaf0}
+:root[data-mode=light]{color-scheme:light;--bg:#f7f1e3;--bg2:#ebe1cb;--tile:#fff;--ink:#16323a;--muted:#5b7179;--soft:rgba(22,50,58,.08);--line:rgba(22,50,58,.45);--panel:#fff;--panel-ink:#16323a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 70% at 50% 0%,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -32,15 +31,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 header{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px}
-.brand svg{width:46px;height:46px;flex:none}
+.brand svg{width:46px;height:46px;flex:none;color:var(--ink)}
 h1{font:700 36px/1.05 Fredoka,sans-serif;margin:0;letter-spacing:.5px}
 .sub{color:var(--muted);font-size:14px;margin:2px 0 0}
 .icons{display:flex;gap:6px}
-.ib{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink);display:grid;place-items:center}
+.ib{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--ink);display:grid;place-items:center}
 .ib svg{width:22px;height:22px}
 .tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto}
-.tab{flex:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font-weight:800;font-size:14px;min-height:40px}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--tile-ink)}
+.tab{flex:none;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:800;font-size:14px;min-height:40px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
 .title-line{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px;gap:8px}
 .title-line b{font:600 19px Fredoka,sans-serif}
 .title-line span{color:var(--muted);font-size:14px}
@@ -58,7 +57,7 @@ h1{font:700 36px/1.05 Fredoka,sans-serif;margin:0;letter-spacing:.5px}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--c1);transition:transform .2s,opacity .2s}
 .dot.off{opacity:.18;transform:scale(.7)}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.btn{min-height:48px;padding:0 18px;border-radius:999px;font-weight:800;background:transparent;color:var(--ink);border:2px solid rgba(255,250,240,.6)}
+.btn{min-height:48px;padding:0 18px;border-radius:999px;font-weight:800;background:transparent;color:var(--ink);border:2px solid var(--line)}
 .btn.main{background:var(--c0);border-color:var(--c0);color:#16323a}
 .btn:disabled{opacity:.4;cursor:default}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);background:var(--panel);color:var(--panel-ink);padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -104,6 +103,20 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 .rk .em{font-size:11px;line-height:1.1;letter-spacing:1px}
 .rk .pt{font:700 20px Fredoka,sans-serif;text-align:right}
 .rk small{display:block;font-size:13px;opacity:.75;font-weight:700}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.medal{border-radius:14px;padding:10px;background:rgba(127,160,170,.15);display:grid;gap:2px}
+.medal i{font-style:normal;font-size:26px;line-height:1;filter:grayscale(1);opacity:.35}
+.medal b{font-size:15px}.medal small{font-size:13px;opacity:.75}
+.medal.on{background:var(--c0);color:#16323a}.medal.on i{filter:none;opacity:1}
+.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:6px 0 14px}
+.big div{border-radius:14px;padding:10px;background:rgba(127,160,170,.15);display:grid}
+.big b{font:700 24px Fredoka,sans-serif}.big small{font-size:13px;opacity:.8}
+.pl{border-radius:14px;padding:12px;background:rgba(127,160,170,.15);margin-bottom:8px}
+.pl.me{outline:2px solid var(--c0)}
+.pl h3{margin:0 0 6px;font:700 18px Fredoka,sans-serif}
+.pl dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.pl dt{font-size:12px;opacity:.75}.pl dd{margin:0;font-weight:800}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
 .err{color:#e0463a;font-weight:800;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -112,10 +125,11 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 <div class="wrap">
 <header>
   <div class="brand">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="18" width="30" height="30" rx="7" fill="#ffc93c"/><rect x="52" y="18" width="30" height="30" rx="7" fill="#ff7a59"/><rect x="18" y="52" width="30" height="30" rx="7" fill="#4fd1c5"/><rect x="52" y="52" width="30" height="30" rx="7" fill="#c38bf0"/><path d="M6 70C30-10 70 110 94 30" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="18" width="30" height="30" rx="7" fill="#ffc93c"/><rect x="52" y="18" width="30" height="30" rx="7" fill="#ff7a59"/><rect x="18" y="52" width="30" height="30" rx="7" fill="#4fd1c5"/><rect x="52" y="52" width="30" height="30" rx="7" fill="#c38bf0"/><path d="M6 70C30-10 70 110 94 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
     <div><h1>Enredo</h1><p class="sub">Desenreda cuatro grupos de cuatro</p></div>
   </div>
   <div class="icons">
+    <button class="ib" id="bTheme" aria-label="Cambiar a modo claro u oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ib" id="bHelp" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.6 2.6 0 0 1 5 1c0 2-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -123,6 +137,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 <nav class="tabs" aria-label="Modos">
   <button class="tab" id="tDay" aria-pressed="true">Reto del día</button>
   <button class="tab" id="tRank" aria-pressed="false">Ranking</button>
+  <button class="tab" id="tStats" aria-pressed="false">Logros y stats</button>
   <button class="tab" id="tArch" aria-pressed="false">Archivo</button>
   <button class="tab" id="tMake" aria-pressed="false">Crear reto</button>
   <button class="tab" id="tCode" aria-pressed="false">Tengo un código</button>
@@ -146,6 +161,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <p>Hay 16 palabras escondiendo <b>4 grupos de 4</b> que comparten algo. Toca cuatro y pulsa <b>Comprobar</b>.</p>
   <ul>
     <li>Tienes <b>4 fallos</b>. Si aciertas tres de cuatro te avisamos.</li>
+    <li><b>Contrarreloj:</b> el reloj empieza al tocar la primera palabra. Cuanto más rápido, más puntos extra (hasta +3).</li>
     <li>Ojo con las trampas: algunas palabras parecen encajar en dos grupos.</li>
     <li>Cada grupo tiene un color según lo difícil que es: <span class="chip g0"></span>medio <span class="chip g1"></span>medio <span class="chip g2"></span>difícil <span class="chip g3"></span>muy difícil. Aquí no hay grupos de regalo: piensa en expresiones y dobles sentidos.</li>
   </ul>
@@ -160,11 +176,17 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <button class="btn main" type="submit">Empezar a jugar</button></form>
 </div></div>
 
+<div class="sheet" id="sStats"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hStats">
+  <h2 id="hStats">Logros y estadísticas <button data-close aria-label="Cerrar">×</button></h2>
+  <div class="tabs" style="margin-top:0"><button class="tab" id="sMine" aria-pressed="true">Mis logros</button><button class="tab" id="sGroup" aria-pressed="false">Amigos</button></div>
+  <div id="statsBody"><p class="note">Cargando…</p></div>
+</div></div>
+
 <div class="sheet" id="sRank"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hRank">
   <h2 id="hRank">Ranking del grupo <button data-close aria-label="Cerrar">×</button></h2>
   <div class="tabs" style="margin-top:0"><button class="tab" id="rToday" aria-pressed="true">Hoy</button><button class="tab" id="rWeek" aria-pressed="false">Semana</button><button class="tab" id="rAll" aria-pressed="false">General</button></div>
   <div id="rankBody"><p class="note">Cargando…</p></div>
-  <p class="note">Sin cuentas: solo un apodo. Puntos por reto del día: 5 sin fallos, 4 con uno, 3 con dos, 2 con tres y 0 si no lo resuelves. Solo cuenta el primer intento de cada día. La semana va de lunes a domingo y el lunes se corona al ganador.</p>
+  <p class="note">Sin cuentas: solo un apodo. Puntos por reto del día: 5 sin fallos, 4 con uno, 3 con dos, 2 con tres y 0 si no lo resuelves. Contrarreloj: +3 si lo resuelves en 1 minuto o menos, +2 en 2 minutos, +1 en 4 minutos. El reloj empieza al tocar la primera palabra. Solo cuenta el primer intento del reto de hoy; los días anteriores del archivo son de práctica. La semana va de lunes a domingo y el lunes se corona al ganador.</p>
 </div></div>
 
 <div class="sheet" id="sArch"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hArch">
@@ -194,6 +216,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <button class="btn main" id="cGo">Jugar</button>
 </div></div>
 
+<script>try{const m=localStorage.getItem('enredo:mode');document.documentElement.dataset.mode=m?JSON.parse(m):(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.mode='dark'}</script>
 <script>
 {
 const PUZZLES=[
@@ -285,12 +308,15 @@ function start(p,meta){
   const saved=key?store.get('g:'+key,null):null;
   S={p,key,label:meta.label,num:meta.num,author:p.by||'',
      order:saved?saved.order:shuffle(p.g.flatMap((g,i)=>g[1].map(w=>w))),
-     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[]};
+     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[],t0:saved?saved.t0||0:0,secs:saved?saved.secs:null};
   $('#pTitle').textContent=meta.label;
   $('#pMeta').textContent=meta.sub||'';
   render();
 }
-function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done})}
+function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done,t0:S.t0,secs:S.secs})}
+const fmt=x=>x==null?'—':Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+function elapsed(){return S.secs!=null?S.secs:S.t0?Math.round((Date.now()-S.t0)/1000):0}
+setInterval(()=>{const c=document.getElementById('clock');if(c&&S&&!S.done&&S.t0)c.textContent=fmt(elapsed())},1000);
 function groupOf(w){return S.p.g.findIndex(g=>g[1].includes(w))}
 function render(){
   const b=$('#board');
@@ -299,7 +325,7 @@ function render(){
   let rows='';
   for(let r=0;r<left.length;r+=4){rows+='<div class="row">'+left.slice(r,r+4).map(w=>`<button class="tile${w.length>9?' sm':''}" aria-pressed="${S.sel.includes(w)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')+'</div>'}
   b.innerHTML=solvedHtml+rows;
-  $('#lives').innerHTML=S.done?'':'Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('');
+  $('#lives').innerHTML=S.done?'':'Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('')+` · ⏱ <span class="clock" id="clock">${S.t0?fmt(elapsed()):'0:00'}</span>`;
   $('#actions').hidden=S.done;
   $('#bGo').disabled=S.sel.length!==4;
   $('#bClear').disabled=!S.sel.length;
@@ -309,6 +335,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 $('#board').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||S.done)return;
   const w=t.dataset.w;
+  if(!S.t0){S.t0=Date.now();save()}
   if(S.sel.includes(w))S.sel=S.sel.filter(x=>x!==w);
   else if(S.sel.length<4)S.sel.push(w);
   render();
@@ -333,23 +360,24 @@ $('#bGo').onclick=()=>{
     toast(best===3?'¡Casi! Te falta una':'No es un grupo');
     document.querySelectorAll('.tile[aria-pressed=true]').forEach(t=>{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')});
     if(S.miss>=4){setTimeout(()=>{finish(false);save();render()},600)}
-    save();$('#lives').innerHTML='Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('');
+    save();if(S.miss<4)render();
   }
 };
 function finish(win){
-  S.done=true;S.win=win;S.sel=[];
+  S.done=true;S.win=win;S.sel=[];S.secs=elapsed();
   for(let i=0;i<4;i++)if(!S.solved.includes(i))S.solved.push(i);
-  if(S.key&&S.key.startsWith('d')){
+  if(S.key&&S.key.startsWith('d')&&S.num!==todayIdx()){setTimeout(()=>toast('Los retos de días anteriores son de práctica: no puntúan'),900)}
+  else if(S.key&&S.key.startsWith('d')){
     const st=store.get('stats',{played:0,won:0,streak:0,best:0,last:-1});
     st.played++;if(win){st.won++;st.streak=(st.last===S.num-1?st.streak:0)+1;st.best=Math.max(st.best,st.streak)}else st.streak=0;
     st.last=S.num;store.set('stats',st);
-    postResult(S.num,S.miss,win,true);
+    postResult(S.num,S.miss,win,true,S.secs);
   }
 }
 function shareText(){
   const head=S.key&&S.key.startsWith('d')?`Enredo #${S.num+1}`:`Enredo · reto${S.author?' de '+S.author:''}`;
   const lines=S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join(''));
-  return head+'\n'+lines.join('\n')+'\n'+LINK;
+  return head+(S.secs!=null&&S.miss<4?' · ⏱ '+fmt(S.secs):'')+'\n'+lines.join('\n')+'\n'+LINK;
 }
 function renderEnd(){
   const e=$('#end');
@@ -358,7 +386,7 @@ function renderEnd(){
   const st=store.get('stats',{played:0,won:0,streak:0,best:0});
   const isDay=S.key&&S.key.startsWith('d');
   e.innerHTML=`<div class="end"><h2>${win?(S.miss===0?'¡Sin un fallo!':'¡Desenredado!'):'Esta vez no'}</h2>
-  <p style="margin:0">${win?`Lo has resuelto con ${S.miss} fallo${S.miss===1?'':'s'}.`:'Ahí tienes las soluciones.'} Reta a tus amigos a hacerlo mejor.</p>
+  ${isDay&&S.num===todayIdx()?'<p class="note" style="margin:0 0 6px">🔒 Reto de hoy cerrado: solo cuenta tu primer intento. Mañana, uno nuevo.</p>':''}<p style="margin:0">${win?`Lo has resuelto con ${S.miss} fallo${S.miss===1?'':'s'} en ${fmt(S.secs)}${isDay&&S.num===todayIdx()?` · <b>${pts({win:true,misses:S.miss,secs:S.secs})} puntos</b>`:''}.`:'Ahí tienes las soluciones.'} Reta a tus amigos a hacerlo mejor.</p>
   <div class="grid-emoji">${S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join('')).join('<br>')}</div>
   ${isDay?`<div class="stats"><div><b>${st.played}</b><small>jugados</small></div><div><b>${st.played?Math.round(st.won/st.played*100):0}%</b><small>ganados</small></div><div><b>${st.streak}</b><small>racha</small></div><div><b>${st.best}</b><small>mejor</small></div></div>`:''}
   <div class="actions"><button class="btn main" id="bShare">Copiar resultado</button><button class="btn" id="bRank2">Ver ranking</button><button class="btn" id="bMore">Más retos</button></div></div>`;
@@ -372,12 +400,12 @@ async function copy(txt,msg){
 }
 
 // Sheets
-const sheets=['#sHelp','#sArch','#sMake','#sCode','#sRank','#sNick'];
+const sheets=['#sHelp','#sArch','#sMake','#sCode','#sRank','#sNick','#sStats'];
 function openSheet(id){$(id).classList.add('on');const f=$(id).querySelector('input,textarea,button');f&&f.focus()}
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('on'));setTab(S&&S.key&&S.key.startsWith('d')&&S.num===todayIdx()?'#tDay':null)}
 sheets.forEach(s=>{$(s).addEventListener('click',e=>{if(e.target===$(s)||e.target.closest('[data-close]'))closeSheets()})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
-function setTab(id){['#tDay','#tRank','#tArch','#tMake','#tCode'].forEach(t=>$(t).setAttribute('aria-pressed',t===id))}
+function setTab(id){['#tDay','#tRank','#tStats','#tArch','#tMake','#tCode'].forEach(t=>$(t).setAttribute('aria-pressed',t===id))}
 $('#bHelp').onclick=()=>openSheet('#sHelp');
 
 function playDay(n){
@@ -392,7 +420,7 @@ function openArch(){
   for(let n=t;n>=Math.max(0,t-29);n--){
     const p=pz(n);const g=store.get('g:d'+n,null);
     const d=new Date(EPOCH);d.setDate(d.getDate()+n);
-    h+=`<button class="pz" data-n="${n}"><span><b>Enredo #${n+1}${p.t?' · '+esc(p.t):''}</b><br><small>${d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small></span><small>${g&&g.done?(g.miss<4?'Resuelto ✓':'Fallado'):g?'A medias':'Sin jugar'}</small></button>`;
+    h+=`<button class="pz" data-n="${n}"><span><b>Enredo #${n+1}${p.t?' · '+esc(p.t):''}</b><br><small>${d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small></span><small>${g&&g.done?(g.miss<4?'Resuelto ✓':'Fallado'):g?'A medias':n===t?'Sin jugar':'Práctica'}</small></button>`;
   }
   $('#archList').innerHTML=h;setTab('#tArch');openSheet('#sArch');
 }
@@ -450,24 +478,25 @@ $('#cGo').onclick=()=>{
 const SB_URL='https://sheynpgktbruwgtcyfhl.supabase.co',SB_KEY='sb_publishable_YF1Hry-SPKB9uiogQzuCDg_ck_cg8gw';
 let SB=null,rows=[],rankMode='today',rankState='loading';
 const ME=(()=>{let id=store.get('pid',null);if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));store.set('pid',id)}return id})();
-const pts=r=>r&&r.win?Math.max(1,5-r.misses):0;
+const bonus=x=>x==null?0:x<=60?3:x<=120?2:x<=240?1:0;
+const pts=r=>r&&r.win?Math.max(2,5-r.misses)+bonus(r.secs):0;
 const nick=()=>store.get('nick','');
 let pending=[];
 const api=(path,o={})=>fetch(SB_URL+'/rest/v1/'+path,{...o,headers:{apikey:SB_KEY,...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY}),'Content-Type':'application/json',...(o.headers||{})}});
-async function postResult(n,miss,win,show){
-  if(!nick()){pending.push([n,miss,win,show]);askNick();return}
+async function postResult(n,miss,win,show,secs){
+  if(!nick()){pending.push([n,miss,win,show,secs]);askNick();return}
   if(show)setTimeout(()=>{setTab('#tRank');openSheet('#sRank');setRank('today')},1400);
   if(!SB)return;
-  try{const r=await api('enredo_results',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:ME,nick:nick(),day:n,misses:Math.min(4,miss),win:!!win})});
+  try{const r=await api('enredo_results',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:ME,nick:nick(),day:n,misses:Math.min(4,miss),win:!!win,secs:secs==null?null:Math.min(86400,Math.max(0,secs|0))})});
   if(!r.ok&&r.status!==409)toast('No se pudo guardar en el ranking')}catch(e){toast('No se pudo guardar en el ranking')}
-  loadRank();
+  await loadRank();if(show)checkNewMedals();
 }
 function syncLocal(){
   const mine=new Set(rows.filter(r=>r.player_id===ME).map(r=>r.day));
   const t=todayIdx();
-  for(let n=Math.max(0,t-PUZZLES.length+1);n<=t;n++){
+  for(let n=t;n<=t;n++){
     if(mine.has(n))continue;
-    const g=store.get('g:d'+n,null);if(g&&g.done)postResult(n,g.miss,g.miss<4);
+    const g=store.get('g:d'+n,null);if(g&&g.done)postResult(n,g.miss,g.miss<4,false,g.secs);
   }
 }
 function askNick(){
@@ -486,7 +515,7 @@ $('#nForm').addEventListener('submit',e=>{
 });
 async function loadRank(){
   if(!SB)return;
-  try{const r=await api('enredo_results?select=player_id,nick,day,misses,win,created_at&limit=20000');
+  try{const r=await api('enredo_results?select=player_id,nick,day,misses,win,secs,created_at&limit=20000');
   if(!r.ok)throw 0;rows=await r.json();rankState='on'}catch(e){rankState='off'}
   if($('#sRank').classList.contains('on'))renderRank();
 }
@@ -498,7 +527,7 @@ function renderRank(){
   const names={};rows.slice().sort((a,b)=>a.created_at<b.created_at?-1:1).forEach(r=>names[r.player_id]=r.nick);
   let list;
   if(rankMode==='today'){
-    list=rows.filter(r=>r.day===t).sort((a,b)=>(b.win-a.win)||(a.misses-b.misses)||(a.created_at<b.created_at?-1:1));
+    list=rows.filter(r=>r.day===t).sort((a,b)=>(pts(b)-pts(a))||((a.secs??1e9)-(b.secs??1e9))||(a.created_at<b.created_at?-1:1));
   }else{
     const ws=weekStart(t),src=rankMode==='week'?rows.filter(r=>r.day>=ws&&r.day<=t):rows;
     const by={};src.forEach(r=>{const o=by[r.player_id]||(by[r.player_id]={player_id:r.player_id,p:0,n:0,w:0});o.p+=pts(r);o.n++;if(r.win)o.w++});
@@ -513,7 +542,7 @@ function renderRank(){
     const me=x.player_id===ME,name=esc(names[x.player_id]||'Jugador')+(me?' (tú)':'');
     if(rankMode==='today'){
       const tm=new Date(x.created_at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
-      return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.win?(x.misses===0?'Sin fallos':x.misses+' fallo'+(x.misses===1?'':'s')):'No lo resolvió'} · ${tm}</small></span><span class="pt">${pts(x)}</span></div>`;
+      return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.win?(x.misses===0?'Sin fallos':x.misses+' fallo'+(x.misses===1?'':'s'))+(x.secs!=null?' · ⏱ '+fmt(x.secs):''):'No lo resolvió'} · ${tm}</small></span><span class="pt">${pts(x)}</span></div>`;
     }
     return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.w} de ${x.n} resueltos</small></span><span class="pt">${x.p}</span></div>`;
   }).join('');
@@ -536,9 +565,86 @@ function lastWinner(t,names){
   try{
     if(SB_URL.startsWith('__'))throw 0;
     SB=true;
-    await loadRank();if(rankState==='on'&&nick())syncLocal();
+    await loadRank();if(rankState==='on'&&nick())syncLocal();if(store.get('medals',null)==null)store.set('medals',myMedals().got);
   }catch(e){rankState='off';renderRank()}
 })();
+
+// Theme
+function setMode(m){document.documentElement.dataset.mode=m;store.set('mode',m);const t=document.querySelector('meta[name=theme-color]');if(t)t.content=m==='light'?'#f7f1e3':'#0f4c5c'}
+setMode(document.documentElement.dataset.mode||'dark');
+$('#bTheme').onclick=()=>{const m=document.documentElement.dataset.mode==='light'?'dark':'light';setMode(m);toast(m==='light'?'Modo claro':'Modo oscuro')};
+
+// Stats & medals
+function playerStats(list){
+  const t=todayIdx(),days=list.slice().sort((a,b)=>a.day-b.day),wins=days.filter(r=>r.win);
+  const winSet=new Set(wins.map(r=>r.day));
+  let best=0,run=0,prev=null;
+  wins.forEach(r=>{run=(prev!==null&&r.day===prev+1)?run+1:1;best=Math.max(best,run);prev=r.day});
+  let cur=0,d=winSet.has(t)?t:t-1;while(winSet.has(d)){cur++;d--}
+  const timed=wins.filter(r=>r.secs!=null);
+  return {played:days.length,won:wins.length,perfect:wins.filter(r=>r.misses===0).length,close:wins.filter(r=>r.misses===3).length,
+    fast60:timed.filter(r=>r.secs<=60).length,fast120:timed.filter(r=>r.secs<=120).length,
+    bestTime:timed.length?Math.min(...timed.map(r=>r.secs)):null,avgTime:timed.length?Math.round(timed.reduce((a,r)=>a+r.secs,0)/timed.length):null,
+    avgMiss:wins.length?(wins.reduce((a,r)=>a+r.misses,0)/wins.length):null,
+    cur,best,points:list.reduce((a,r)=>a+pts(r),0)};
+}
+function weekWinners(){
+  const t=todayIdx(),cw=weekStart(t),wk={};
+  rows.forEach(r=>{const w=weekStart(r.day);if(w>=cw)return;(wk[w]=wk[w]||{})[r.player_id]=(wk[w][r.player_id]||0)+pts(r)});
+  const champs={};Object.values(wk).forEach(m=>{const mx=Math.max(...Object.values(m));if(mx>0)Object.entries(m).forEach(([id,v])=>{if(v===mx)champs[id]=(champs[id]||0)+1})});
+  return champs;
+}
+function localRows(){
+  const out=[];for(let n=0;n<=todayIdx();n++){const g=store.get('g:d'+n,null);if(g&&g.done)out.push({day:n,misses:g.miss,win:g.miss<4,secs:g.secs??null})}return out;
+}
+function myRows(){const m=rows.filter(r=>r.player_id===ME);return m.length?m:localRows()}
+const MEDALS=[
+ ['🧶','Primer enredo','Resuelve tu primer reto',s=>s.won>=1],
+ ['🎯','Sin un fallo','Resuelve un reto sin fallar',s=>s.perfect>=1],
+ ['😅','Por los pelos','Gana con 3 fallos',s=>s.close>=1],
+ ['⚡','Rayo','Resuelve un reto en 1 minuto o menos',s=>s.fast60>=1],
+ ['⏱️','Contrarreloj','5 retos en menos de 2 minutos',s=>s.fast120>=5],
+ ['🔥','Racha de 3','3 días seguidos resueltos',s=>s.best>=3],
+ ['🌟','Racha de 7','Una semana entera sin fallar un día',s=>s.best>=7],
+ ['👑','Racha de 30','Un mes seguido',s=>s.best>=30],
+ ['💎','Perfeccionista','5 retos sin fallos',s=>s.perfect>=5],
+ ['📚','Diez','10 retos resueltos',s=>s.won>=10],
+ ['🏛️','Cincuenta','50 retos resueltos',s=>s.won>=50],
+ ['💯','Cien','100 retos resueltos',s=>s.won>=100],
+ ['🏆','Campeón semanal','Gana una semana del ranking',s=>s.champ>=1],
+];
+function myMedals(){const st=playerStats(myRows());st.champ=weekWinners()[ME]||0;return {st,got:MEDALS.filter(m=>m[3](st)).map(m=>m[1])}}
+function checkNewMedals(){
+  const {got}=myMedals(),seen=store.get('medals',null);
+  if(seen){const nw=got.filter(x=>!seen.includes(x));if(nw.length)setTimeout(()=>toast('🏅 Nuevo logro: '+nw.join(', ')),2600)}
+  store.set('medals',got);
+}
+let statsMode='mine';
+function renderStats(){
+  const b=$('#statsBody');
+  if(statsMode==='mine'){
+    const {st,got}=myMedals();
+    b.innerHTML=`<div class="big"><div><b>${st.played}</b><small>jugados</small></div><div><b>${st.played?Math.round(st.won/st.played*100):0}%</b><small>resueltos</small></div><div><b>${st.cur}</b><small>racha actual</small></div><div><b>${st.best}</b><small>mejor racha</small></div><div><b>${fmt(st.bestTime)}</b><small>mejor tiempo</small></div><div><b>${st.points}</b><small>puntos</small></div></div>
+    <p class="note">${got.length} de ${MEDALS.length} logros</p>
+    <div class="medals">${MEDALS.map(m=>`<div class="medal${got.includes(m[1])?' on':''}"><i>${m[0]}</i><b>${m[1]}</b><small>${m[2]}</small></div>`).join('')}</div>`;
+    return;
+  }
+  if(rankState!=='on'){b.innerHTML='<p>No se pudieron cargar los datos del grupo.</p>';return}
+  const by={},names={};
+  rows.slice().sort((a,c)=>a.created_at<c.created_at?-1:1).forEach(r=>{(by[r.player_id]=by[r.player_id]||[]).push(r);names[r.player_id]=r.nick});
+  const champs=weekWinners();
+  const ps=Object.entries(by).map(([id,l])=>({id,s:playerStats(l)})).sort((a,c)=>c.s.points-a.s.points);
+  const all=playerStats(rows),timed=rows.filter(r=>r.win&&r.secs!=null).sort((a,c)=>a.secs-c.secs)[0];
+  const tops=Object.entries(by).map(([id,l])=>[id,playerStats(l).best]).sort((a,c)=>c[1]-a[1])[0];
+  b.innerHTML=`<div class="big"><div><b>${ps.length}</b><small>jugadores</small></div><div><b>${rows.length}</b><small>partidas</small></div><div><b>${rows.length?Math.round(all.won/rows.length*100):0}%</b><small>resueltas</small></div><div><b>${all.perfect}</b><small>sin fallos</small></div>
+   <div><b>${timed?fmt(timed.secs):'—'}</b><small>récord${timed?' · '+esc(names[timed.player_id]||''):''}</small></div><div><b>${tops?tops[1]:0}</b><small>mejor racha${tops?' · '+esc(names[tops[0]]||''):''}</small></div></div>`+
+  ps.map(({id,s:x})=>`<div class="pl${id===ME?' me':''}"><h3>${esc(names[id]||'Jugador')}${id===ME?' (tú)':''}${champs[id]?' · 🏆×'+champs[id]:''}</h3><dl>
+   <div><dt>Puntos</dt><dd>${x.points}</dd></div><div><dt>Resueltos</dt><dd>${x.won}/${x.played} (${x.played?Math.round(x.won/x.played*100):0}%)</dd></div><div><dt>Sin fallos</dt><dd>${x.perfect}</dd></div>
+   <div><dt>Racha</dt><dd>${x.cur} (mejor ${x.best})</dd></div><div><dt>Mejor tiempo</dt><dd>${fmt(x.bestTime)}</dd></div><div><dt>Tiempo medio</dt><dd>${fmt(x.avgTime)}</dd></div></dl></div>`).join('');
+}
+function setStats(m){statsMode=m;$('#sMine').setAttribute('aria-pressed',m==='mine');$('#sGroup').setAttribute('aria-pressed',m==='group');renderStats()}
+$('#sMine').onclick=()=>setStats('mine');$('#sGroup').onclick=()=>setStats('group');
+$('#tStats').onclick=()=>{setTab('#tStats');openSheet('#sStats');renderStats();loadRank().then(()=>{if($('#sStats').classList.contains('on'))renderStats()})};
 
 playDay(todayIdx());
 if(!nick())askNick();
