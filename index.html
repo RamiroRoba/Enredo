@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enredo</title>
+<meta name="description" content="Enredo es un juego de palabras en español para móvil: dieciséis palabras esconden cuatro grupos de cuatro y hay que encontrarlos con solo cuatro fallos. Tiene un reto del día, archivo de puzzles, resultados para compartir con emojis y un creador de retos para mandar a los amigos. Es un juego de conexiones o agrupar palabras con fichas grandes sobre fondo azul petróleo.">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#0f4c5c,#0a2b33);--bg2:light-dark(#0b3d4a,#071f25);
+--tile:light-dark(#fffaf0,#f3ecdf);--tile-ink:#16323a;--sel:#16323a;--sel-ink:#fffaf0;
+--ink:#fffaf0;--muted:light-dark(#b9d6da,#95b6bb);
+--c0:#ffc93c;--c1:#ff7a59;--c2:#4fd1c5;--c3:#c38bf0;
+--panel:light-dark(#fffaf0,#12323a);--panel-ink:light-dark(#16323a,#fffaf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:46px;height:46px;flex:none}
+h1{font:700 36px/1.05 Fredoka,sans-serif;margin:0;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.icons{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink);display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto}
+.tab{flex:none;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font-weight:800;font-size:14px;min-height:40px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--tile-ink)}
+.title-line{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px;gap:8px}
+.title-line b{font:600 19px Fredoka,sans-serif}
+.title-line span{color:var(--muted);font-size:14px}
+.board{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1/.78;border-radius:14px;background:var(--tile);color:var(--tile-ink);font:700 clamp(12px,3.6vw,17px)/1.1 Nunito,sans-serif;text-transform:uppercase;padding:4px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;hyphens:auto;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s,background .12s}
+.tile.sm{font-size:clamp(10px,2.9vw,14px)}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tile[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.solved{border-radius:14px;padding:10px 8px;text-align:center;color:#16323a;box-shadow:0 4px 0 rgba(0,0,0,.25);min-height:72px;display:grid;place-content:center;animation:pop .35s ease}
+.solved b{font:700 17px Fredoka,sans-serif;display:block}
+.solved span{font-weight:700;font-size:14px;text-transform:uppercase}
+.g0{background:var(--c0)}.g1{background:var(--c1)}.g2{background:var(--c2)}.g3{background:var(--c3)}
+.lives{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 12px;color:var(--muted);font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c1);transition:transform .2s,opacity .2s}
+.dot.off{opacity:.18;transform:scale(.7)}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 18px;border-radius:999px;font-weight:800;background:transparent;color:var(--ink);border:2px solid rgba(255,250,240,.6)}
+.btn.main{background:var(--c0);border-color:var(--c0);color:#16323a}
+.btn:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);background:var(--panel);color:var(--panel-ink);padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.hop{animation:hop .3s}
+.end{margin-top:18px;background:var(--panel);color:var(--panel-ink);border-radius:18px;padding:18px;text-align:center}
+.end h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0 0 4px}
+.grid-emoji{font-size:22px;line-height:1.15;margin:10px 0;letter-spacing:2px}
+.end .btn{color:var(--panel-ink);border-color:currentColor}
+.end .btn.main{color:#16323a}
+.stats{display:flex;justify-content:center;gap:18px;margin:10px 0 14px}
+.stats div{display:grid}.stats b{font:700 26px Fredoka,sans-serif}.stats small{font-size:13px;opacity:.75}
+.sheet{position:fixed;inset:0;background:rgba(5,20,24,.65);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.card{background:var(--panel);color:var(--panel-ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px}
+@media(min-width:620px){.sheet{align-items:center}.card{border-radius:22px}}
+.card h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.card h2 button{background:transparent;color:inherit;width:44px;height:44px;font-size:26px}
+.card p,.card li{font-size:16px}
+.card ul{padding-left:20px}
+.chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.list{display:grid;gap:8px}
+.pz{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(127,160,170,.15);color:inherit;text-align:left;min-height:52px}
+.pz small{opacity:.7}
+.grp{border-radius:14px;padding:10px;margin-bottom:10px}
+.grp label{font-weight:800;font-size:14px;display:block;margin-bottom:4px;color:#16323a}
+.grp input{width:100%;font:16px Nunito,sans-serif;padding:10px;border-radius:10px;border:0;background:rgba(255,255,255,.85);color:#16323a;margin-bottom:6px}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.words input{margin:0;text-transform:uppercase}
+textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:2px solid rgba(127,160,170,.5);background:transparent;color:inherit;overflow-wrap:anywhere}
+.card .btn{color:var(--panel-ink);border-color:currentColor}
+.card .btn.main{color:#16323a}
+.note{font-size:14px;opacity:.75}
+.card .tab{background:rgba(127,160,170,.2);color:var(--panel-ink)}.card .tab[aria-pressed=true]{background:var(--panel-ink);color:var(--panel)}
+.rk{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(127,160,170,.15);margin-bottom:6px}
+.rk.me{outline:2px solid var(--c0)}
+.rk .pos{font:700 20px Fredoka,sans-serif;text-align:center}
+.rk .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .em{font-size:11px;line-height:1.1;letter-spacing:1px}
+.rk .pt{font:700 20px Fredoka,sans-serif;text-align:right}
+.rk small{display:block;font-size:13px;opacity:.75;font-weight:700}
+.err{color:#e0463a;font-weight:800;min-height:1.4em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14c10 0 12 20 22 20s10-12 14-12" fill="none" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/><path d="M6 34c10 0 12-20 22-20s10 12 14 12" fill="none" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/><path d="M8 24c8 0 10-8 16-8s8 16 16 16" fill="none" stroke="#4fd1c5" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#c38bf0"/></svg>
+    <div><h1>Enredo</h1><p class="sub">Desenreda cuatro grupos de cuatro</p></div>
+  </div>
+  <div class="icons">
+    <button class="ib" id="bHelp" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.6 2.6 0 0 1 5 1c0 2-2.5 2.2-2.5 4"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Modos">
+  <button class="tab" id="tDay" aria-pressed="true">Reto del día</button>
+  <button class="tab" id="tRank" aria-pressed="false">Ranking</button>
+  <button class="tab" id="tArch" aria-pressed="false">Archivo</button>
+  <button class="tab" id="tMake" aria-pressed="false">Crear reto</button>
+  <button class="tab" id="tCode" aria-pressed="false">Tengo un código</button>
+</nav>
+
+<div class="title-line"><b id="pTitle">Reto del día</b><span id="pMeta"></span></div>
+<main class="board" id="board" aria-live="polite"></main>
+<div class="lives" id="lives"></div>
+<div class="actions" id="actions">
+  <button class="btn" id="bShuf">Mezclar</button>
+  <button class="btn" id="bClear">Quitar</button>
+  <button class="btn main" id="bGo" disabled>Comprobar</button>
+</div>
+<section id="end"></section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="sheet" id="sHelp"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hHelp">
+  <h2 id="hHelp">Cómo se juega <button data-close aria-label="Cerrar">×</button></h2>
+  <p>Hay 16 palabras escondiendo <b>4 grupos de 4</b> que comparten algo. Toca cuatro y pulsa <b>Comprobar</b>.</p>
+  <ul>
+    <li>Tienes <b>4 fallos</b>. Si aciertas tres de cuatro te avisamos.</li>
+    <li>Ojo con las trampas: algunas palabras parecen encajar en dos grupos.</li>
+    <li>Cada grupo tiene un color según lo difícil que es: <span class="chip g0"></span>fácil <span class="chip g1"></span>media <span class="chip g2"></span>difícil <span class="chip g3"></span>retorcida.</li>
+  </ul>
+  <p><b>Para jugar con amigos:</b> cada reto del día que terminas suma puntos en el <b>Ranking</b> del grupo. También puedes compartir tu resultado del día con emojis, o ve a <b>Crear reto</b>, inventa tus propios grupos y manda el código. Tus amigos lo pegan en <b>Tengo un código</b>.</p>
+  <button class="btn main" data-close>¡A jugar!</button>
+</div></div>
+
+<div class="sheet" id="sRank"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hRank">
+  <h2 id="hRank">Ranking del grupo <button data-close aria-label="Cerrar">×</button></h2>
+  <div class="tabs" style="margin-top:0"><button class="tab" id="rToday" aria-pressed="true">Hoy</button><button class="tab" id="rAll" aria-pressed="false">General</button></div>
+  <div id="rankBody"><p class="note">Cargando…</p></div>
+  <p class="note">Sin cuentas: solo un apodo. Puntos por reto del día: 5 sin fallos, 4 con uno, 3 con dos, 2 con tres y 0 si no lo resuelves. Solo cuenta el primer intento de cada día.</p>
+</div></div>
+
+<div class="sheet" id="sArch"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hArch">
+  <h2 id="hArch">Archivo <button data-close aria-label="Cerrar">×</button></h2>
+  <div class="list" id="archList"></div>
+</div></div>
+
+<div class="sheet" id="sMake"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hMake">
+  <h2 id="hMake">Crea tu reto <button data-close aria-label="Cerrar">×</button></h2>
+  <p class="note">Inventa cuatro grupos de cuatro palabras. Ordénalos de fácil a retorcido. Las trampas (palabras que parecen de otro grupo) lo hacen mucho más divertido.</p>
+  <div class="grp g0" style="margin-top:10px"><input id="mName" placeholder="Tu nombre (opcional)" maxlength="24" aria-label="Tu nombre"></div>
+  <div id="makeGroups"></div>
+  <p class="err" id="mErr"></p>
+  <div class="actions"><button class="btn" id="mTry">Probarlo yo</button><button class="btn main" id="mGen">Crear código</button></div>
+  <div id="mOut" hidden>
+    <p style="margin-top:16px"><b>Tu código.</b> Cópialo y mándalo por WhatsApp a tus amigos:</p>
+    <textarea id="mCode" readonly></textarea>
+    <div class="actions" style="margin-top:8px"><button class="btn main" id="mCopy">Copiar mensaje</button></div>
+  </div>
+</div></div>
+
+<div class="sheet" id="sCode"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hCode">
+  <h2 id="hCode">Jugar un reto <button data-close aria-label="Cerrar">×</button></h2>
+  <p>Pega aquí el mensaje o código que te mandó tu amigo.</p>
+  <textarea id="cIn" placeholder="ENREDO-..." aria-label="Código del reto"></textarea>
+  <p class="err" id="cErr"></p>
+  <button class="btn main" id="cGo">Jugar</button>
+</div></div>
+
+<script>
+{
+const PUZZLES=[
+ {t:"Rugidos y ciudades",g:[
+  ["Frutas rojas",["FRESA","CEREZA","FRAMBUESA","GRANADA"]],
+  ["Ciudades de España",["TOLEDO","CÁCERES","SORIA","LEÓN"]],
+  ["Felinos",["TIGRE","PUMA","LINCE","GUEPARDO"]],
+  ["___ de mar",["ESTRELLA","CABALLITO","ERIZO","LOBO"]]]},
+ {t:"Tarde de domingo",g:[
+  ["Juegos de cartas",["MUS","TUTE","CHINCHÓN","BRISCA"]],
+  ["Bailes",["SALSA","TANGO","JOTA","VALS"]],
+  ["Partes de un coche",["VOLANTE","MALETERO","CAPÓ","CLAXON"]],
+  ["Instrumentos de cuerda",["GUITARRA","VIOLÍN","ARPA","BAJO"]]]},
+ {t:"Jardín de colores",g:[
+  ["Frutas",["PERA","LIMÓN","MANGO","KIWI"]],
+  ["Flores",["MARGARITA","CLAVEL","TULIPÁN","AMAPOLA"]],
+  ["Colores",["AZUL","NARANJA","VIOLETA","ROSA"]],
+  ["Esconden un número",["DOSIS","TRESILLO","SEISMO","CIENTÍFICO"]]]},
+ {t:"¿Qué tienen?",g:[
+  ["Tienen teclas",["PIANO","TECLADO","CALCULADORA","ACORDEÓN"]],
+  ["Tienen agujas",["RELOJ","BRÚJULA","PINO","ERIZO"]],
+  ["Tienen alas",["MARIPOSA","ÁNGEL","MURCIÉLAGO","NARIZ"]],
+  ["Tienen dientes",["PEINE","SIERRA","CREMALLERA","AJO"]]]},
+ {t:"Horóscopo y cartera",g:[
+  ["Ingredientes de la tortilla",["HUEVO","PATATA","CEBOLLA","ACEITE"]],
+  ["Signos del zodiaco",["ARIES","TAURO","LEO","VIRGO"]],
+  ["Monedas",["EURO","PESO","DÓLAR","LIBRA"]],
+  ["Nombres de mujer que son palabras",["ROSARIO","DOLORES","PILAR","CONSUELO"]]]},
+ {t:"Cuerpo y biblioteca",g:[
+  ["Partes de un árbol",["TRONCO","RAMA","RAÍZ","HOJA"]],
+  ["Partes del ojo",["IRIS","PUPILA","RETINA","CÓRNEA"]],
+  ["Partes de un libro",["PORTADA","ÍNDICE","LOMO","CAPÍTULO"]],
+  ["Dedos de la mano",["PULGAR","MEÑIQUE","ANULAR","CORAZÓN"]]]},
+ {t:"Fiesta en casa",g:[
+  ["Cosas de una piñata",["CARAMELO","PALO","VENDA","CUERDA"]],
+  ["Tapas de bar",["CROQUETA","BRAVAS","BOQUERONES","ACEITUNAS"]],
+  ["Tienen ocho patas",["ARAÑA","ESCORPIÓN","GARRAPATA","PULPO"]],
+  ["Tienen tentáculos",["CALAMAR","MEDUSA","SEPIA","ANÉMONA"]]]},
+ {t:"Al revés",g:[
+  ["Medios de transporte",["TREN","BARCO","AVIÓN","METRO"]],
+  ["Unidades de medida",["LITRO","GRAMO","SEGUNDO","KILO"]],
+  ["Puestos en una carrera",["PRIMERO","TERCERO","ÚLTIMO","CUARTO"]],
+  ["Al revés son otra palabra",["ROMA","ARROZ","SAL","RAMA"]]]}
+];
+
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('enredo:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('enredo:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMO=['🟨','🟧','🟦','🟪'];
+const LINK=location.origin+location.pathname;
+const EPOCH=new Date(2026,11,1);
+function todayIdx(){const n=new Date();const d=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.max(0,Math.round((d-EPOCH)/864e5))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let S=null; // current game state
+function start(p,meta){
+  const key=p.key;
+  const saved=key?store.get('g:'+key,null):null;
+  S={p,key,label:meta.label,num:meta.num,author:p.by||'',
+     order:saved?saved.order:shuffle(p.g.flatMap((g,i)=>g[1].map(w=>w))),
+     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[]};
+  $('#pTitle').textContent=meta.label;
+  $('#pMeta').textContent=meta.sub||'';
+  render();
+}
+function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done})}
+function groupOf(w){return S.p.g.findIndex(g=>g[1].includes(w))}
+function render(){
+  const b=$('#board');
+  const solvedHtml=S.solved.map(i=>`<div class="solved g${i}"><b>${esc(S.p.g[i][0])}</b><span>${S.p.g[i][1].map(esc).join(', ')}</span></div>`).join('');
+  const left=S.order.filter(w=>!S.solved.includes(groupOf(w)));
+  let rows='';
+  for(let r=0;r<left.length;r+=4){rows+='<div class="row">'+left.slice(r,r+4).map(w=>`<button class="tile${w.length>9?' sm':''}" aria-pressed="${S.sel.includes(w)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')+'</div>'}
+  b.innerHTML=solvedHtml+rows;
+  $('#lives').innerHTML=S.done?'':'Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('');
+  $('#actions').hidden=S.done;
+  $('#bGo').disabled=S.sel.length!==4;
+  $('#bClear').disabled=!S.sel.length;
+  renderEnd();
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+$('#board').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||S.done)return;
+  const w=t.dataset.w;
+  if(S.sel.includes(w))S.sel=S.sel.filter(x=>x!==w);
+  else if(S.sel.length<4)S.sel.push(w);
+  render();
+});
+$('#bShuf').onclick=()=>{const left=S.order.filter(w=>!S.solved.includes(groupOf(w)));const sh=shuffle(left);let k=0;S.order=S.order.map(w=>S.solved.includes(groupOf(w))?w:sh[k++]);save();render()};
+$('#bClear').onclick=()=>{S.sel=[];render()};
+$('#bGo').onclick=()=>{
+  if(S.sel.length!==4)return;
+  const sig=S.sel.slice().sort().join('|');
+  if(S.guesses.some(g=>g.slice().sort().join('|')===sig)){toast('Ya lo intentaste');return}
+  S.guesses.push(S.sel.slice());
+  const gs=S.sel.map(groupOf);
+  const counts={};gs.forEach(g=>counts[g]=(counts[g]||0)+1);
+  const best=Math.max(...Object.values(counts));
+  if(best===4){
+    const g=gs[0];S.solved.push(g);S.sel=[];
+    toast(['¡Bien!','¡Genial!','¡Crack!','¡Perfecto!'][Math.min(3,S.solved.length-1)]);
+    if(S.solved.length===4)finish(true);
+    save();render();
+  }else{
+    S.miss++;
+    toast(best===3?'¡Casi! Te falta una':'No es un grupo');
+    document.querySelectorAll('.tile[aria-pressed=true]').forEach(t=>{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')});
+    if(S.miss>=4){setTimeout(()=>{finish(false);save();render()},600)}
+    save();$('#lives').innerHTML='Fallos restantes: '+[0,1,2,3].map(i=>`<span class="dot${i<S.miss?' off':''}"></span>`).join('');
+  }
+};
+function finish(win){
+  S.done=true;S.win=win;S.sel=[];
+  for(let i=0;i<4;i++)if(!S.solved.includes(i))S.solved.push(i);
+  if(S.key&&S.key.startsWith('d')){
+    const st=store.get('stats',{played:0,won:0,streak:0,best:0,last:-1});
+    st.played++;if(win){st.won++;st.streak=(st.last===S.num-1?st.streak:0)+1;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+    st.last=S.num;store.set('stats',st);
+    postResult(S.num,S.miss,win);
+  }
+}
+function shareText(){
+  const head=S.key&&S.key.startsWith('d')?`Enredo #${S.num+1}`:`Enredo · reto${S.author?' de '+S.author:''}`;
+  const lines=S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join(''));
+  return head+'\n'+lines.join('\n')+'\n'+LINK;
+}
+function renderEnd(){
+  const e=$('#end');
+  if(!S.done){e.innerHTML='';return}
+  const win=S.guesses.length>0&&S.miss<4;
+  const st=store.get('stats',{played:0,won:0,streak:0,best:0});
+  const isDay=S.key&&S.key.startsWith('d');
+  e.innerHTML=`<div class="end"><h2>${win?(S.miss===0?'¡Sin un fallo!':'¡Desenredado!'):'Esta vez no'}</h2>
+  <p style="margin:0">${win?`Lo has resuelto con ${S.miss} fallo${S.miss===1?'':'s'}.`:'Ahí tienes las soluciones.'} Reta a tus amigos a hacerlo mejor.</p>
+  <div class="grid-emoji">${S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join('')).join('<br>')}</div>
+  ${isDay?`<div class="stats"><div><b>${st.played}</b><small>jugados</small></div><div><b>${st.played?Math.round(st.won/st.played*100):0}%</b><small>ganados</small></div><div><b>${st.streak}</b><small>racha</small></div><div><b>${st.best}</b><small>mejor</small></div></div>`:''}
+  <div class="actions"><button class="btn main" id="bShare">Copiar resultado</button><button class="btn" id="bMore">Más retos</button></div></div>`;
+  $('#bShare').onclick=()=>copy(shareText(),'Resultado copiado. ¡Pégalo en el grupo!');
+  $('#bMore').onclick=()=>openArch();
+}
+async function copy(txt,msg){
+  try{await navigator.clipboard.writeText(txt);toast(msg)}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?msg:'No se pudo copiar, selecciónalo a mano')}
+}
+
+// Sheets
+const sheets=['#sHelp','#sArch','#sMake','#sCode','#sRank'];
+function openSheet(id){$(id).classList.add('on');const f=$(id).querySelector('input,textarea,button');f&&f.focus()}
+function closeSheets(){sheets.forEach(s=>$(s).classList.remove('on'));setTab(S&&S.key&&S.key.startsWith('d')&&S.num===todayIdx()?'#tDay':null)}
+sheets.forEach(s=>{$(s).addEventListener('click',e=>{if(e.target===$(s)||e.target.closest('[data-close]'))closeSheets()})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+function setTab(id){['#tDay','#tRank','#tArch','#tMake','#tCode'].forEach(t=>$(t).setAttribute('aria-pressed',t===id))}
+$('#bHelp').onclick=()=>openSheet('#sHelp');
+
+function playDay(n){
+  const p=PUZZLES[n%PUZZLES.length];p.key='d'+n;
+  const d=new Date(EPOCH);d.setDate(d.getDate()+n);
+  start(p,{label:n===todayIdx()?'Reto del día':'Enredo #'+(n+1),num:n,sub:`#${n+1} · ${p.t} · ${d.toLocaleDateString('es',{day:'numeric',month:'short'})}`});
+}
+$('#tDay').onclick=()=>{playDay(todayIdx());setTab('#tDay')};
+function openArch(){
+  const t=todayIdx();
+  let h='';
+  for(let n=t;n>=Math.max(0,t-PUZZLES.length+1);n--){
+    const p=PUZZLES[n%PUZZLES.length];const g=store.get('g:d'+n,null);
+    const d=new Date(EPOCH);d.setDate(d.getDate()+n);
+    h+=`<button class="pz" data-n="${n}"><span><b>#${n+1} · ${esc(p.t)}</b><br><small>${d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small></span><small>${g&&g.done?(g.miss<4?'Resuelto ✓':'Fallado'):g?'A medias':'Sin jugar'}</small></button>`;
+  }
+  $('#archList').innerHTML=h;setTab('#tArch');openSheet('#sArch');
+}
+$('#tArch').onclick=openArch;
+$('#archList').addEventListener('click',e=>{const b=e.target.closest('.pz');if(!b)return;$('#sArch').classList.remove('on');playDay(+b.dataset.n);setTab(+b.dataset.n===todayIdx()?'#tDay':null)});
+
+// Maker
+const LV=['Fácil','Media','Difícil','Retorcida'];
+$('#makeGroups').innerHTML=LV.map((l,i)=>`<div class="grp g${i}"><label for="mg${i}">Grupo ${i+1} · ${l}</label><input id="mg${i}" placeholder="Qué tienen en común" maxlength="40"><div class="words">${[0,1,2,3].map(j=>`<input id="mw${i}${j}" placeholder="Palabra ${j+1}" maxlength="16" aria-label="Grupo ${i+1}, palabra ${j+1}">`).join('')}</div></div>`).join('');
+const draft=store.get('draft',null);
+if(draft){$('#mName').value=draft.by||'';draft.g.forEach((g,i)=>{$('#mg'+i).value=g[0];g[1].forEach((w,j)=>$('#mw'+i+j).value=w)})}
+function readMaker(){
+  const g=LV.map((_,i)=>[$('#mg'+i).value.trim(),[0,1,2,3].map(j=>$('#mw'+i+j).value.trim().toUpperCase())]);
+  const p={by:$('#mName').value.trim(),g};
+  store.set('draft',p);
+  const all=g.flatMap(x=>x[1]);
+  if(g.some(x=>!x[0]))return [null,'Ponle nombre a los cuatro grupos'];
+  if(all.some(w=>!w))return [null,'Faltan palabras por rellenar'];
+  if(new Set(all).size!==16)return [null,'Hay palabras repetidas: cada una solo puede ir en un grupo'];
+  return [p,''];
+}
+$('#sMake').addEventListener('input',()=>{$('#mErr').textContent='';$('#mOut').hidden=true});
+function enc(p){const s=JSON.stringify({b:p.by,g:p.g});return 'ENREDO-'+btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'')}
+function dec(t){
+  const m=t.match(/ENREDO-([A-Za-z0-9+/]+)/);if(!m)throw 0;
+  const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  if(!Array.isArray(o.g)||o.g.length!==4)throw 0;
+  const g=o.g.map(x=>[String(x[0]).slice(0,40),x[1].map(w=>String(w).slice(0,16).toUpperCase())]);
+  if(g.some(x=>x[1].length!==4)||new Set(g.flatMap(x=>x[1])).size!==16)throw 0;
+  return {by:String(o.b||'').slice(0,24),g};
+}
+function hashStr(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
+function playCustom(p,code){
+  p.key='c'+hashStr(code);
+  start(p,{label:p.by?`Reto de ${p.by}`:'Reto de un amigo',num:0,sub:'Reto personalizado'});
+  setTab('#tCode');
+}
+$('#mGen').onclick=()=>{
+  const [p,err]=readMaker();if(!p){$('#mErr').textContent=err;return}
+  const code=enc(p);
+  $('#mCode').value=`🧶 ${p.by||'Alguien'} te reta a un Enredo: encuentra los 4 grupos.\nAbre Enredo (${LINK}), toca «Tengo un código» y pega este mensaje:\n${code}`;
+  $('#mOut').hidden=false;$('#mCode').scrollIntoView({block:'nearest'});
+};
+$('#mCopy').onclick=()=>copy($('#mCode').value,'Mensaje copiado');
+$('#mTry').onclick=()=>{const [p,err]=readMaker();if(!p){$('#mErr').textContent=err;return}$('#sMake').classList.remove('on');p.key=null;start(p,{label:'Probando tu reto',num:0,sub:'No cuenta para las estadísticas'});setTab('#tMake')};
+$('#tMake').onclick=()=>{setTab('#tMake');openSheet('#sMake')};
+$('#tCode').onclick=()=>{setTab('#tCode');$('#cErr').textContent='';openSheet('#sCode')};
+$('#cGo').onclick=()=>{
+  const t=$('#cIn').value;
+  try{const p=dec(t);$('#sCode').classList.remove('on');playCustom(p,t.match(/ENREDO-[A-Za-z0-9+/]+/)[0])}
+  catch(e){$('#cErr').textContent='Ese código no funciona. Asegúrate de pegarlo entero.'}
+};
+
+// Ranking (Supabase)
+const SB_URL='https://sheynpgktbruwgtcyfhl.supabase.co',SB_KEY='sb_publishable_YF1Hry-SPKB9uiogQzuCDg_ck_cg8gw';
+let SB=null,rows=[],rankMode='today',rankState='loading';
+const ME=(()=>{let id=store.get('pid',null);if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));store.set('pid',id)}return id})();
+const pts=r=>r&&r.win?Math.max(1,5-r.misses):0;
+const nick=()=>store.get('nick','');
+let pending=[];
+const api=(path,o={})=>fetch(SB_URL+'/rest/v1/'+path,{...o,headers:{apikey:SB_KEY,...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY}),'Content-Type':'application/json',...(o.headers||{})}});
+async function postResult(n,miss,win){
+  if(!nick()){pending.push([n,miss,win]);askNick();return}
+  if(!SB)return;
+  try{const r=await api('enredo_results',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:ME,nick:nick(),day:n,misses:Math.min(4,miss),win:!!win})});
+  if(!r.ok&&r.status!==409)toast('No se pudo guardar en el ranking')}catch(e){toast('No se pudo guardar en el ranking')}
+  loadRank();
+}
+function syncLocal(){
+  const mine=new Set(rows.filter(r=>r.player_id===ME).map(r=>r.day));
+  const t=todayIdx();
+  for(let n=Math.max(0,t-PUZZLES.length+1);n<=t;n++){
+    if(mine.has(n))continue;
+    const g=store.get('g:d'+n,null);if(g&&g.done)postResult(n,g.miss,g.miss<4);
+  }
+}
+function askNick(){
+  $('#rankBody').innerHTML=`<p>Elige un apodo para salir en el ranking:</p><div class="grp g0"><input id="nIn" maxlength="20" placeholder="Tu apodo" aria-label="Tu apodo" value="${esc(nick())}"></div><button class="btn main" id="nGo">Guardar</button>`;
+  setTab('#tRank');openSheet('#sRank');
+  $('#nGo').onclick=()=>{const v=$('#nIn').value.trim().slice(0,20);if(!v)return;store.set('nick',v);const p=pending;pending=[];p.forEach(x=>postResult(...x));if(!p.length)syncLocal();renderRank()};
+}
+async function loadRank(){
+  if(!SB)return;
+  try{const r=await api('enredo_results?select=player_id,nick,day,misses,win,created_at&day=gte.'+(todayIdx()-60)+'&limit=5000');
+  if(!r.ok)throw 0;rows=await r.json();rankState='on'}catch(e){rankState='off'}
+  if($('#sRank').classList.contains('on')&&$('#nIn')==null)renderRank();
+}
+function renderRank(){
+  const body=$('#rankBody');
+  if(rankState==='off'){body.innerHTML='<p>No se pudo cargar el ranking. Revisa tu conexión.</p>';return}
+  if(rankState==='loading'){body.innerHTML='<p class="note">Cargando…</p>';return}
+  const t=todayIdx();
+  const names={};rows.slice().sort((a,b)=>a.created_at<b.created_at?-1:1).forEach(r=>names[r.player_id]=r.nick);
+  let list;
+  if(rankMode==='today'){
+    list=rows.filter(r=>r.day===t).sort((a,b)=>(b.win-a.win)||(a.misses-b.misses)||(a.created_at<b.created_at?-1:1));
+  }else{
+    const by={};rows.forEach(r=>{const o=by[r.player_id]||(by[r.player_id]={player_id:r.player_id,p:0,n:0,w:0});o.p+=pts(r);o.n++;if(r.win)o.w++});
+    list=Object.values(by).sort((a,b)=>(b.p-a.p)||(b.w-a.w));
+  }
+  const top=nick()?`<p class="note">Juegas como <b>${esc(nick())}</b> · <button class="tab" id="nEdit" style="min-height:32px">Cambiar apodo</button></p>`:`<p><button class="btn main" id="nEdit">Elegir apodo</button></p>`;
+  if(!list.length){body.innerHTML=top+`<p>${rankMode==='today'?'Nadie ha terminado el reto de hoy todavía. ¡Sé el primero!':'Todavía no hay resultados.'}</p>`}
+  else body.innerHTML=top+list.map((x,i)=>{
+    const me=x.player_id===ME,name=esc(names[x.player_id]||'Jugador')+(me?' (tú)':'');
+    if(rankMode==='today'){
+      const tm=new Date(x.created_at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.win?(x.misses===0?'Sin fallos':x.misses+' fallo'+(x.misses===1?'':'s')):'No lo resolvió'} · ${tm}</small></span><span class="pt">${pts(x)}</span></div>`;
+    }
+    return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.w} de ${x.n} resueltos</small></span><span class="pt">${x.p}</span></div>`;
+  }).join('');
+  $('#nEdit').onclick=askNick;
+}
+$('#tRank').onclick=()=>{setTab('#tRank');openSheet('#sRank');renderRank();loadRank()};
+$('#rToday').onclick=()=>{rankMode='today';$('#rToday').setAttribute('aria-pressed',true);$('#rAll').setAttribute('aria-pressed',false);renderRank()};
+$('#rAll').onclick=()=>{rankMode='all';$('#rAll').setAttribute('aria-pressed',true);$('#rToday').setAttribute('aria-pressed',false);renderRank()};
+(async()=>{
+  try{
+    if(SB_URL.startsWith('__'))throw 0;
+    SB=true;
+    await loadRank();if(rankState==='on'&&nick())syncLocal();
+  }catch(e){rankState='off';renderRank()}
+})();
+
+playDay(todayIdx());
+if(!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
+}
+</script>
+</body>
+</html>
