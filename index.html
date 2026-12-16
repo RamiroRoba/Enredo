@@ -143,7 +143,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <ul>
     <li>Tienes <b>4 fallos</b>. Si aciertas tres de cuatro te avisamos.</li>
     <li>Ojo con las trampas: algunas palabras parecen encajar en dos grupos.</li>
-    <li>Cada grupo tiene un color según lo difícil que es: <span class="chip g0"></span>fácil <span class="chip g1"></span>media <span class="chip g2"></span>difícil <span class="chip g3"></span>retorcida.</li>
+    <li>Cada grupo tiene un color según lo difícil que es: <span class="chip g0"></span>medio <span class="chip g1"></span>medio <span class="chip g2"></span>difícil <span class="chip g3"></span>muy difícil. Aquí no hay grupos de regalo: busca dobles sentidos, expresiones y palabras escondidas.</li>
   </ul>
   <p><b>Para jugar con amigos:</b> cada reto del día que terminas suma puntos en el <b>Ranking</b> del grupo. También puedes compartir tu resultado del día con emojis, o ve a <b>Crear reto</b>, inventa tus propios grupos y manda el código. Tus amigos lo pegan en <b>Tengo un código</b>.</p>
   <button class="btn main" data-close>¡A jugar!</button>
@@ -170,7 +170,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 
 <div class="sheet" id="sMake"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hMake">
   <h2 id="hMake">Crea tu reto <button data-close aria-label="Cerrar">×</button></h2>
-  <p class="note">Inventa cuatro grupos de cuatro palabras. Ordénalos de fácil a retorcido. Las trampas (palabras que parecen de otro grupo) lo hacen mucho más divertido.</p>
+  <p class="note">Inventa cuatro grupos de cuatro palabras. Ordénalos de menos a más difícil. Las trampas (palabras que parecen de otro grupo) lo hacen mucho más divertido.</p>
   <div class="grp g0" style="margin-top:10px"><input id="mName" placeholder="Tu nombre (opcional)" maxlength="24" aria-label="Tu nombre"></div>
   <div id="makeGroups"></div>
   <p class="err" id="mErr"></p>
@@ -193,46 +193,18 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 <script>
 {
 const PUZZLES=[
- {t:"Rugidos y ciudades",g:[
-  ["Frutas rojas",["FRESA","CEREZA","FRAMBUESA","GRANADA"]],
-  ["Ciudades de España",["TOLEDO","CÁCERES","SORIA","LEÓN"]],
-  ["Felinos",["TIGRE","PUMA","LINCE","GUEPARDO"]],
-  ["___ de mar",["ESTRELLA","CABALLITO","ERIZO","LOBO"]]]},
- {t:"Tarde de domingo",g:[
-  ["Juegos de cartas",["MUS","TUTE","CHINCHÓN","BRISCA"]],
-  ["Bailes",["SALSA","TANGO","JOTA","VALS"]],
-  ["Partes de un coche",["VOLANTE","MALETERO","CAPÓ","CLAXON"]],
-  ["Instrumentos de cuerda",["GUITARRA","VIOLÍN","ARPA","BAJO"]]]},
- {t:"Jardín de colores",g:[
-  ["Frutas",["PERA","LIMÓN","MANGO","KIWI"]],
-  ["Flores",["MARGARITA","CLAVEL","TULIPÁN","AMAPOLA"]],
-  ["Colores",["AZUL","NARANJA","VIOLETA","ROSA"]],
-  ["Esconden un número",["DOSIS","TRESILLO","SEISMO","CIENTÍFICO"]]]},
- {t:"¿Qué tienen?",g:[
-  ["Tienen teclas",["PIANO","TECLADO","CALCULADORA","ACORDEÓN"]],
-  ["Tienen agujas",["RELOJ","BRÚJULA","PINO","ERIZO"]],
-  ["Tienen alas",["MARIPOSA","ÁNGEL","MURCIÉLAGO","NARIZ"]],
-  ["Tienen dientes",["PEINE","SIERRA","CREMALLERA","AJO"]]]},
- {t:"Horóscopo y cartera",g:[
-  ["Ingredientes de la tortilla",["HUEVO","PATATA","CEBOLLA","ACEITE"]],
-  ["Signos del zodiaco",["ARIES","TAURO","LEO","VIRGO"]],
-  ["Monedas",["EURO","PESO","DÓLAR","LIBRA"]],
-  ["Nombres de mujer que son palabras",["ROSARIO","DOLORES","PILAR","CONSUELO"]]]},
- {t:"Cuerpo y biblioteca",g:[
-  ["Partes de un árbol",["TRONCO","RAMA","RAÍZ","HOJA"]],
-  ["Partes del ojo",["IRIS","PUPILA","RETINA","CÓRNEA"]],
-  ["Partes de un libro",["PORTADA","ÍNDICE","LOMO","CAPÍTULO"]],
-  ["Dedos de la mano",["PULGAR","MEÑIQUE","ANULAR","CORAZÓN"]]]},
- {t:"Fiesta en casa",g:[
-  ["Cosas de una piñata",["CARAMELO","PALO","VENDA","CUERDA"]],
-  ["Tapas de bar",["CROQUETA","BRAVAS","BOQUERONES","ACEITUNAS"]],
-  ["Tienen ocho patas",["ARAÑA","ESCORPIÓN","GARRAPATA","PULPO"]],
-  ["Tienen tentáculos",["CALAMAR","MEDUSA","SEPIA","ANÉMONA"]]]},
- {t:"Al revés",g:[
-  ["Medios de transporte",["TREN","BARCO","AVIÓN","METRO"]],
-  ["Unidades de medida",["LITRO","GRAMO","SEGUNDO","KILO"]],
-  ["Puestos en una carrera",["PRIMERO","TERCERO","ÚLTIMO","CUARTO"]],
-  ["Al revés son otra palabra",["ROMA","ARROZ","SAL","RAMA"]]]}
+ {t:"Se pierden los papeles",g:[["Se cuelgan",["BOTAS", "HÁBITOS", "GUANTES", "CUADRO"]],["Tienen ojo",["AGUJA", "HURACÁN", "CERRADURA", "PUENTE"]],["Se pierden",["PAPELES", "ESTRIBOS", "NORTE", "TREN"]],["Con «CON» delante son otra palabra",["SUELO", "TACTO", "SOLA", "CIERTO"]]]},
+ {t:"Tomando medidas",g:[["Se toman",["PELO", "NOTA", "TEMPERATURA", "MEDIDAS"]],["Tienen cabeza",["ALFILER", "CLAVO", "LISTA", "TURCO"]],["Pueden ser negros",["AGUJERO", "MERCADO", "OVEJA", "HUMOR"]],["Con «RE» delante son otra palabra",["FRESCO", "GALO", "TRATO", "CURSO"]]]},
+ {t:"Caer en la cuenta",g:[["Se echan",["SIESTA", "CHISPAS", "RAÍCES", "PESTES"]],["Tienen boca",["METRO", "LOBO", "RIEGO", "CALLE"]],["Pueden caer",["BREVA", "CHUZOS", "GORDO", "CUENTA"]],["Empiezan por una capital",["ROMANCE", "BERNARDO", "LIMADURA", "RIGATONI"]]]},
+ {t:"Meter la pata",g:[["Se meten",["PATA", "BAZA", "PRISA", "CIZAÑA"]],["Tienen dientes",["LEÓN", "AJO", "LECHE", "SIERRA"]],["Pueden ser secos",["GOLPE", "VINO", "TOS", "HIGO"]],["Empiezan por una nota musical",["DOMINGO", "FALDA", "SOLDADO", "SIRENA"]]]},
+ {t:"Sin pegar ojo",g:[["Se pegan",["SUSTO", "OJO", "CHAPA", "GRITO"]],["Tienen pie",["PÁGINA", "FOTO", "MONTAÑA", "COPA"]],["Tienen hoja",["CUCHILLO", "RUTA", "CÁLCULO", "SERVICIOS"]],["Esconden «MAR»",["AMARILLO", "ARMARIO", "MARTILLO", "CALAMAR"]]]},
+ {t:"Hacer puente",g:[["Van con «media»",["NARANJA", "LUNA", "VUELTA", "PENSIÓN"]],["Van con «medio»",["AMBIENTE", "CAMPO", "HERMANO", "PELO"]],["Se hacen",["PELOTA", "GANSO", "PELLAS", "PUENTE"]],["Nombres que también son cosas",["MOISÉS", "ROSARIO", "PILAR", "PALOMA"]]]},
+ {t:"Romper el hielo",g:[["Se rompen",["HIELO", "RÉCORD", "MOLDE", "SILENCIO"]],["Tienen brazo",["MAR", "GITANO", "GRÚA", "SILLÓN"]],["Tienen lengua",["GATO", "FUEGO", "TIERRA", "VÍBORA"]],["Al revés son otra palabra",["ROMA", "ATAR", "OSAR", "SAL"]]]},
+ {t:"Zona verde",g:[["Pueden ser verdes",["CHISTE", "SEMÁFORO", "ZONA", "VIEJO"]],["Pueden ser de bolsillo",["LIBRO", "DINERO", "RELOJ", "LINTERNA"]],["Pueden ser dulces",["AGUA", "SUEÑOS", "HOGAR", "VOZ"]],["Esconden un número",["AYUNO", "DOSEL", "CIENCIA", "SEISMO"]]]},
+ {t:"Dar calabazas",g:[["Se dan",["LATA", "PLANTÓN", "CALABAZAS", "GUERRA"]],["Tienen cuello",["BOTELLA", "CAMISA", "CISNE", "PIE"]],["Tienen alas",["NARIZ", "SOMBRERO", "EDIFICIO", "PARTIDO"]],["Sin su primera letra son animales",["SOSO", "GRANA", "TRATA", "CLORO"]]]},
+ {t:"Cortar el bacalao",g:[["Se cortan",["BACALAO", "ROLLO", "MAYONESA", "CINTA"]],["Tienen cola",["PIANO", "CABALLO", "PEZ", "COMETA"]],["Se sacan",["PUNTA", "PECHO", "JUGO", "CARNÉ"]],["Esconden «PAN»",["PANTALÓN", "CAMPANA", "EMPANADA", "PANTERA"]]]},
+ {t:"Mandíbula de cristal",g:[["… de oro",["BODAS", "BALÓN", "REGLA", "CORAZÓN"]],["… de papel",["TIGRE", "AVIÓN", "PAÑUELO", "BARCO"]],["… de cristal",["BOLA", "MANDÍBULA", "TECHO", "COPA"]],["… de hierro",["SALUD", "VOLUNTAD", "DAMA", "TELÓN"]]]},
+ {t:"Números rojos",g:[["Se llevan",["CONTRARIA", "CHASCO", "BATUTA", "RAZÓN"]],["Se quedan en blanco",["CHEQUE", "NOCHE", "MENTE", "VOTO"]],["Pueden ser rojos",["NÚMEROS", "ALFOMBRA", "TARJETA", "CRUZ"]],["Esconden «SOL»",["CONSOLA", "SOLTERO", "INSOLENTE", "RESOLVER"]]]}
 ];
 
 const $=s=>document.querySelector(s);
@@ -244,6 +216,7 @@ const EPOCH=new Date(2026,11,1);
 function todayIdx(){const n=new Date();const d=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.max(0,Math.round((d-EPOCH)/864e5))}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
+try{if(localStorage.getItem('enredo:pver')!=='2'){Object.keys(localStorage).filter(k=>k.startsWith('enredo:g:d')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('enredo:pver','2')}}catch(e){}
 let S=null; // current game state
 function start(p,meta){
   const key=p.key;
@@ -259,7 +232,7 @@ function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,gue
 function groupOf(w){return S.p.g.findIndex(g=>g[1].includes(w))}
 function render(){
   const b=$('#board');
-  const solvedHtml=S.solved.map(i=>`<div class="solved g${i}"><b>${esc(S.p.g[i][0])}</b><span>${S.p.g[i][1].map(esc).join(', ')}</span></div>`).join('');
+  const solvedHtml=S.solved.map(i=>`<div class="solved g${i}"><b>${esc(S.p.g[i][0])}</b><small style="display:block;font-size:12px;font-weight:800;opacity:.7">${['Medio','Medio','Difícil','Muy difícil'][i]}</small><span>${S.p.g[i][1].map(esc).join(', ')}</span></div>`).join('');
   const left=S.order.filter(w=>!S.solved.includes(groupOf(w)));
   let rows='';
   for(let r=0;r<left.length;r+=4){rows+='<div class="row">'+left.slice(r,r+4).map(w=>`<button class="tile${w.length>9?' sm':''}" aria-pressed="${S.sel.includes(w)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')+'</div>'}
@@ -365,7 +338,7 @@ $('#tArch').onclick=openArch;
 $('#archList').addEventListener('click',e=>{const b=e.target.closest('.pz');if(!b)return;$('#sArch').classList.remove('on');playDay(+b.dataset.n);setTab(+b.dataset.n===todayIdx()?'#tDay':null)});
 
 // Maker
-const LV=['Fácil','Media','Difícil','Retorcida'];
+const LV=['Medio','Medio','Difícil','Muy difícil'];
 $('#makeGroups').innerHTML=LV.map((l,i)=>`<div class="grp g${i}"><label for="mg${i}">Grupo ${i+1} · ${l}</label><input id="mg${i}" placeholder="Qué tienen en común" maxlength="40"><div class="words">${[0,1,2,3].map(j=>`<input id="mw${i}${j}" placeholder="Palabra ${j+1}" maxlength="16" aria-label="Grupo ${i+1}, palabra ${j+1}">`).join('')}</div></div>`).join('');
 const draft=store.get('draft',null);
 if(draft){$('#mName').value=draft.by||'';draft.g.forEach((g,i)=>{$('#mg'+i).value=g[0];g[1].forEach((w,j)=>$('#mw'+i+j).value=w)})}
