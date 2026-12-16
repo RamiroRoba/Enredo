@@ -149,6 +149,13 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <button class="btn main" data-close>¡A jugar!</button>
 </div></div>
 
+<div class="sheet" id="sNick"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hNick">
+  <h2 id="hNick">¿Cómo te llamas? <button data-close aria-label="Cerrar">×</button></h2>
+  <p>Elige tu apodo para el ranking. Lo recordaremos en este móvil y saldrás siempre con él.</p>
+  <form id="nForm"><div class="grp g0"><input id="nIn" maxlength="20" placeholder="Tu apodo" aria-label="Tu apodo" autocomplete="nickname"></div>
+  <button class="btn main" type="submit">Empezar a jugar</button></form>
+</div></div>
+
 <div class="sheet" id="sRank"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hRank">
   <h2 id="hRank">Ranking del grupo <button data-close aria-label="Cerrar">×</button></h2>
   <div class="tabs" style="margin-top:0"><button class="tab" id="rToday" aria-pressed="true">Hoy</button><button class="tab" id="rAll" aria-pressed="false">General</button></div>
@@ -301,7 +308,7 @@ function finish(win){
     const st=store.get('stats',{played:0,won:0,streak:0,best:0,last:-1});
     st.played++;if(win){st.won++;st.streak=(st.last===S.num-1?st.streak:0)+1;st.best=Math.max(st.best,st.streak)}else st.streak=0;
     st.last=S.num;store.set('stats',st);
-    postResult(S.num,S.miss,win);
+    postResult(S.num,S.miss,win,true);
   }
 }
 function shareText(){
@@ -319,9 +326,10 @@ function renderEnd(){
   <p style="margin:0">${win?`Lo has resuelto con ${S.miss} fallo${S.miss===1?'':'s'}.`:'Ahí tienes las soluciones.'} Reta a tus amigos a hacerlo mejor.</p>
   <div class="grid-emoji">${S.guesses.map(g=>g.map(w=>EMO[groupOf(w)]).join('')).join('<br>')}</div>
   ${isDay?`<div class="stats"><div><b>${st.played}</b><small>jugados</small></div><div><b>${st.played?Math.round(st.won/st.played*100):0}%</b><small>ganados</small></div><div><b>${st.streak}</b><small>racha</small></div><div><b>${st.best}</b><small>mejor</small></div></div>`:''}
-  <div class="actions"><button class="btn main" id="bShare">Copiar resultado</button><button class="btn" id="bMore">Más retos</button></div></div>`;
+  <div class="actions"><button class="btn main" id="bShare">Copiar resultado</button><button class="btn" id="bRank2">Ver ranking</button><button class="btn" id="bMore">Más retos</button></div></div>`;
   $('#bShare').onclick=()=>copy(shareText(),'Resultado copiado. ¡Pégalo en el grupo!');
   $('#bMore').onclick=()=>openArch();
+  $('#bRank2').onclick=()=>$('#tRank').click();
 }
 async function copy(txt,msg){
   try{await navigator.clipboard.writeText(txt);toast(msg)}
@@ -329,7 +337,7 @@ async function copy(txt,msg){
 }
 
 // Sheets
-const sheets=['#sHelp','#sArch','#sMake','#sCode','#sRank'];
+const sheets=['#sHelp','#sArch','#sMake','#sCode','#sRank','#sNick'];
 function openSheet(id){$(id).classList.add('on');const f=$(id).querySelector('input,textarea,button');f&&f.focus()}
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('on'));setTab(S&&S.key&&S.key.startsWith('d')&&S.num===todayIdx()?'#tDay':null)}
 sheets.forEach(s=>{$(s).addEventListener('click',e=>{if(e.target===$(s)||e.target.closest('[data-close]'))closeSheets()})});
@@ -411,8 +419,9 @@ const pts=r=>r&&r.win?Math.max(1,5-r.misses):0;
 const nick=()=>store.get('nick','');
 let pending=[];
 const api=(path,o={})=>fetch(SB_URL+'/rest/v1/'+path,{...o,headers:{apikey:SB_KEY,...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY}),'Content-Type':'application/json',...(o.headers||{})}});
-async function postResult(n,miss,win){
-  if(!nick()){pending.push([n,miss,win]);askNick();return}
+async function postResult(n,miss,win,show){
+  if(!nick()){pending.push([n,miss,win,show]);askNick();return}
+  if(show)setTimeout(()=>{rankMode='today';$('#rToday').setAttribute('aria-pressed',true);$('#rAll').setAttribute('aria-pressed',false);setTab('#tRank');openSheet('#sRank');renderRank()},1400);
   if(!SB)return;
   try{const r=await api('enredo_results',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:ME,nick:nick(),day:n,misses:Math.min(4,miss),win:!!win})});
   if(!r.ok&&r.status!==409)toast('No se pudo guardar en el ranking')}catch(e){toast('No se pudo guardar en el ranking')}
@@ -427,15 +436,24 @@ function syncLocal(){
   }
 }
 function askNick(){
-  $('#rankBody').innerHTML=`<p>Elige un apodo para salir en el ranking:</p><div class="grp g0"><input id="nIn" maxlength="20" placeholder="Tu apodo" aria-label="Tu apodo" value="${esc(nick())}"></div><button class="btn main" id="nGo">Guardar</button>`;
-  setTab('#tRank');openSheet('#sRank');
-  $('#nGo').onclick=()=>{const v=$('#nIn').value.trim().slice(0,20);if(!v)return;store.set('nick',v);const p=pending;pending=[];p.forEach(x=>postResult(...x));if(!p.length)syncLocal();renderRank()};
+  sheets.forEach(x=>$(x).classList.remove('on'));
+  $('#nIn').value=nick();openSheet('#sNick');
 }
+$('#nForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('#nIn').value.trim().slice(0,20);if(!v){$('#nIn').focus();return}
+  const first=!nick();store.set('nick',v);$('#sNick').classList.remove('on');
+  toast('¡Hola, '+v+'!');
+  const p=pending;pending=[];p.forEach(x=>postResult(...x));
+  if(rankState==='on')syncLocal();
+  if(!p.length&&first&&!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
+  else if($('#sRank').classList.contains('on'))renderRank();
+});
 async function loadRank(){
   if(!SB)return;
   try{const r=await api('enredo_results?select=player_id,nick,day,misses,win,created_at&day=gte.'+(todayIdx()-60)+'&limit=5000');
   if(!r.ok)throw 0;rows=await r.json();rankState='on'}catch(e){rankState='off'}
-  if($('#sRank').classList.contains('on')&&$('#nIn')==null)renderRank();
+  if($('#sRank').classList.contains('on'))renderRank();
 }
 function renderRank(){
   const body=$('#rankBody');
@@ -460,7 +478,7 @@ function renderRank(){
     }
     return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.w} de ${x.n} resueltos</small></span><span class="pt">${x.p}</span></div>`;
   }).join('');
-  $('#nEdit').onclick=askNick;
+  $('#nEdit').onclick=()=>{askNick();}
 }
 $('#tRank').onclick=()=>{setTab('#tRank');openSheet('#sRank');renderRank();loadRank()};
 $('#rToday').onclick=()=>{rankMode='today';$('#rToday').setAttribute('aria-pressed',true);$('#rAll').setAttribute('aria-pressed',false);renderRank()};
@@ -474,7 +492,8 @@ $('#rAll').onclick=()=>{rankMode='all';$('#rAll').setAttribute('aria-pressed',tr
 })();
 
 playDay(todayIdx());
-if(!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
+if(!nick())askNick();
+else if(!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
 }
 </script>
 </body>
