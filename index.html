@@ -170,10 +170,12 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
 </div></div>
 
 <div class="sheet" id="sNick"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hNick">
-  <h2 id="hNick">¿Cómo te llamas? <button data-close aria-label="Cerrar">×</button></h2>
-  <p>Elige tu apodo para el ranking. Lo recordaremos en este móvil y saldrás siempre con él.</p>
-  <form id="nForm"><div class="grp g0"><input id="nIn" maxlength="20" placeholder="Tu apodo" aria-label="Tu apodo" autocomplete="nickname"></div>
-  <button class="btn main" type="submit">Empezar a jugar</button></form>
+  <h2 id="hNick">Tu cuenta de Enredo <button data-close aria-label="Cerrar">×</button></h2>
+  <div class="tabs" style="margin-top:0"><button class="tab" id="aNew" aria-pressed="true" type="button">Crear cuenta</button><button class="tab" id="aOld" aria-pressed="false" type="button">Ya tengo cuenta</button></div>
+  <p id="aTxt">Elige un apodo y una contraseña. Con ellos entras desde cualquier móvil y tu reto del día queda guardado: solo se puede jugar una vez.</p>
+  <form id="nForm"><div class="grp g0"><input id="nIn" maxlength="20" placeholder="Apodo" aria-label="Apodo" autocomplete="username"><input id="pIn" type="password" minlength="4" maxlength="40" placeholder="Contraseña (mínimo 4 caracteres)" aria-label="Contraseña" autocomplete="new-password" style="margin-top:6px"></div>
+  <p class="err" id="aErr"></p>
+  <button class="btn main" type="submit" id="aGo">Crear cuenta y jugar</button></form>
 </div></div>
 
 <div class="sheet" id="sStats"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hStats">
@@ -186,7 +188,7 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,monospace;padding
   <h2 id="hRank">Ranking del grupo <button data-close aria-label="Cerrar">×</button></h2>
   <div class="tabs" style="margin-top:0"><button class="tab" id="rToday" aria-pressed="true">Hoy</button><button class="tab" id="rWeek" aria-pressed="false">Semana</button><button class="tab" id="rAll" aria-pressed="false">General</button></div>
   <div id="rankBody"><p class="note">Cargando…</p></div>
-  <p class="note">Sin cuentas: solo un apodo. Puntos por reto del día: 5 sin fallos, 4 con uno, 3 con dos, 2 con tres y 0 si no lo resuelves. Contrarreloj: +3 si lo resuelves en 1 minuto o menos, +2 en 2 minutos, +1 en 4 minutos. El reloj empieza al tocar la primera palabra. Solo cuenta el primer intento del reto de hoy; los días anteriores del archivo son de práctica. La semana va de lunes a domingo y el lunes se corona al ganador.</p>
+  <p class="note">Puntos por reto del día: 5 sin fallos, 4 con uno, 3 con dos, 2 con tres y 0 si no lo resuelves. Contrarreloj: +3 si lo resuelves en 1 minuto o menos, +2 en 2 minutos, +1 en 4 minutos. El reloj empieza al tocar la primera palabra. Solo cuenta el primer intento del reto de hoy; los días anteriores del archivo son de práctica. La semana va de lunes a domingo y el lunes se corona al ganador.</p>
 </div></div>
 
 <div class="sheet" id="sArch"><div class="card" role="dialog" aria-modal="true" aria-labelledby="hArch">
@@ -308,12 +310,12 @@ function start(p,meta){
   const saved=key?store.get('g:'+key,null):null;
   S={p,key,label:meta.label,num:meta.num,author:p.by||'',
      order:saved?saved.order:shuffle(p.g.flatMap((g,i)=>g[1].map(w=>w))),
-     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[],t0:saved?saved.t0||0:0,secs:saved?saved.secs:null};
+     solved:saved?saved.solved:[],guesses:saved?saved.guesses:[],miss:saved?saved.miss:0,done:saved?saved.done:false,sel:[],t0:saved?saved.t0||0:0,secs:saved?saved.secs:null,locked:saved?!!saved.locked:false};
   $('#pTitle').textContent=meta.label;
   $('#pMeta').textContent=meta.sub||'';
   render();
 }
-function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done,t0:S.t0,secs:S.secs})}
+function save(){if(S.key)store.set('g:'+S.key,{order:S.order,solved:S.solved,guesses:S.guesses,miss:S.miss,done:S.done,t0:S.t0,secs:S.secs,locked:S.locked})}
 const fmt=x=>x==null?'—':Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
 function elapsed(){return S.secs!=null?S.secs:S.t0?Math.round((Date.now()-S.t0)/1000):0}
 setInterval(()=>{const c=document.getElementById('clock');if(c&&S&&!S.done&&S.t0)c.textContent=fmt(elapsed())},1000);
@@ -335,6 +337,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 $('#board').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t||S.done)return;
   const w=t.dataset.w;
+  if(!nick()&&S.key==='d'+todayIdx()){askNick();return}
   if(!S.t0){S.t0=Date.now();save()}
   if(S.sel.includes(w))S.sel=S.sel.filter(x=>x!==w);
   else if(S.sel.length<4)S.sel.push(w);
@@ -382,7 +385,8 @@ function shareText(){
 function renderEnd(){
   const e=$('#end');
   if(!S.done){e.innerHTML='';return}
-  const win=S.guesses.length>0&&S.miss<4;
+  const win=(S.guesses.length>0||S.locked)&&S.miss<4;
+  if(S.locked){e.innerHTML=`<div class="end"><h2>Ya lo jugaste</h2><p style="margin:0">🔒 Tu cuenta ya jugó el reto de hoy en otro dispositivo${win?` (${S.miss} fallo${S.miss===1?'':'s'}${S.secs!=null?', '+fmt(S.secs):''})`:''}. Mañana, uno nuevo.</p><div class="actions" style="margin-top:12px"><button class="btn main" id="bRank2">Ver ranking</button><button class="btn" id="bMore">Archivo</button></div></div>`;$('#bMore').onclick=()=>openArch();$('#bRank2').onclick=()=>$('#tRank').click();return}
   const st=store.get('stats',{played:0,won:0,streak:0,best:0});
   const isDay=S.key&&S.key.startsWith('d');
   e.innerHTML=`<div class="end"><h2>${win?(S.miss===0?'¡Sin un fallo!':'¡Desenredado!'):'Esta vez no'}</h2>
@@ -477,18 +481,22 @@ $('#cGo').onclick=()=>{
 // Ranking (Supabase)
 const SB_URL='https://sheynpgktbruwgtcyfhl.supabase.co',SB_KEY='sb_publishable_YF1Hry-SPKB9uiogQzuCDg_ck_cg8gw';
 let SB=null,rows=[],rankMode='today',rankState='loading';
-const ME=(()=>{let id=store.get('pid',null);if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));store.set('pid',id)}return id})();
+const PID=(()=>{let id=store.get('pid',null);if(!id){id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));store.set('pid',id)}return id})();
 const bonus=x=>x==null?0:x<=60?3:x<=120?2:x<=240?1:0;
 const pts=r=>r&&r.win?Math.max(2,5-r.misses)+bonus(r.secs):0;
-const nick=()=>store.get('nick','');
+const auth=()=>store.get('auth',null);
+let ME=(auth()&&auth().id)||PID;
+const nick=()=>(auth()&&auth().nick)||'';
+const rpc=(f,b)=>api('rpc/'+f,{method:'POST',body:JSON.stringify(b)});
+async function rpcErr(r){try{const j=await r.json();return (j.message||'')+''}catch(e){return ''}}
 let pending=[];
 const api=(path,o={})=>fetch(SB_URL+'/rest/v1/'+path,{...o,headers:{apikey:SB_KEY,...(SB_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+SB_KEY}),'Content-Type':'application/json',...(o.headers||{})}});
 async function postResult(n,miss,win,show,secs){
   if(!nick()){pending.push([n,miss,win,show,secs]);askNick();return}
   if(show)setTimeout(()=>{setTab('#tRank');openSheet('#sRank');setRank('today')},1400);
   if(!SB)return;
-  try{const r=await api('enredo_results',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:ME,nick:nick(),day:n,misses:Math.min(4,miss),win:!!win,secs:secs==null?null:Math.min(86400,Math.max(0,secs|0))})});
-  if(!r.ok&&r.status!==409)toast('No se pudo guardar en el ranking')}catch(e){toast('No se pudo guardar en el ranking')}
+  try{const r=await rpc('enredo_submit',{p_token:auth().token,p_day:n,p_misses:Math.min(4,miss),p_win:!!win,p_secs:secs==null?null:Math.min(86400,Math.max(0,secs|0))});
+  if(!r.ok){const m=await rpcErr(r);if(m.includes('sesion')){store.set('auth',null);pending.push([n,miss,win,show,secs]);askNick(true)}else toast('No se pudo guardar en el ranking')}}catch(e){toast('No se pudo guardar en el ranking')}
   await loadRank();if(show)checkNewMedals();
 }
 function syncLocal(){
@@ -499,20 +507,40 @@ function syncLocal(){
     const g=store.get('g:d'+n,null);if(g&&g.done)postResult(n,g.miss,g.miss<4,false,g.secs);
   }
 }
-function askNick(){
+let aMode='new';
+function setAMode(m){aMode=m;$('#aNew').setAttribute('aria-pressed',m==='new');$('#aOld').setAttribute('aria-pressed',m==='old');
+  $('#aTxt').textContent=m==='new'?'Elige un apodo y una contraseña. Con ellos entras desde cualquier móvil y tu reto del día queda guardado: solo se puede jugar una vez.':'Entra con tu apodo y tu contraseña.';
+  $('#aGo').textContent=m==='new'?'Crear cuenta y jugar':'Entrar';$('#pIn').autocomplete=m==='new'?'new-password':'current-password';$('#aErr').textContent=''}
+$('#aNew').onclick=()=>setAMode('new');$('#aOld').onclick=()=>setAMode('old');
+function askNick(old){
   sheets.forEach(x=>$(x).classList.remove('on'));
-  $('#nIn').value=nick();openSheet('#sNick');
+  $('#nIn').value=nick()||store.get('nick','');setAMode(old?'old':'new');openSheet('#sNick');
 }
-$('#nForm').addEventListener('submit',e=>{
+const AERR={apodo_ocupado:'Ese apodo ya existe. Si es tuyo, entra en «Ya tengo cuenta».',clave_corta:'La contraseña necesita al menos 4 caracteres.',apodo_invalido:'Pon un apodo de 1 a 20 caracteres.',no_existe:'No hay ninguna cuenta con ese apodo.',clave_mal:'Contraseña incorrecta.',bloqueado:'Demasiados intentos. Prueba en 15 minutos.'};
+$('#nForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v=$('#nIn').value.trim().slice(0,20);if(!v){$('#nIn').focus();return}
-  const first=!nick();store.set('nick',v);$('#sNick').classList.remove('on');
-  toast('¡Hola, '+v+'!');
-  const p=pending;pending=[];p.forEach(x=>postResult(...x));
-  if(rankState==='on')syncLocal();
-  if(!p.length&&first&&!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
-  else if($('#sRank').classList.contains('on'))renderRank();
+  const v=$('#nIn').value.trim().slice(0,20),pw=$('#pIn').value;
+  if(!v){$('#nIn').focus();return} if(pw.length<4){$('#aErr').textContent=AERR.clave_corta;return}
+  $('#aGo').disabled=true;$('#aErr').textContent='';
+  try{
+    const r=await rpc(aMode==='new'?'enredo_register':'enredo_login',aMode==='new'?{p_nick:v,p_pass:pw,p_legacy:PID}:{p_nick:v,p_pass:pw});
+    if(!r.ok){const m=await rpcErr(r);$('#aErr').textContent=AERR[m]||'No se pudo conectar. Inténtalo de nuevo.';return}
+    const d=(await r.json())[0];
+    store.set('auth',{id:d.player_id,token:d.token,nick:d.nick});ME=d.player_id;$('#pIn').value='';
+    $('#sNick').classList.remove('on');toast('¡Hola, '+d.nick+'!');
+    await loadRank();applyServerLock();
+    const p=pending;pending=[];p.forEach(x=>postResult(...x));
+    if(!p.length)syncLocal();
+    if(!p.length&&!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
+  }catch(err){$('#aErr').textContent='No se pudo conectar. Inténtalo de nuevo.'}
+  finally{$('#aGo').disabled=false}
 });
+function applyServerLock(){
+  const t=todayIdx(),row=rows.find(r=>r.player_id===ME&&r.day===t);if(!row)return;
+  const g=store.get('g:d'+t,null);if(g&&g.done)return;
+  const p=pz(t);store.set('g:d'+t,{order:p.g.flatMap(x=>x[1]),solved:[0,1,2,3],guesses:[],miss:row.misses,done:true,t0:0,secs:row.secs,locked:true});
+  if(S&&S.key==='d'+t)playDay(t);
+}
 async function loadRank(){
   if(!SB)return;
   try{const r=await api('enredo_results?select=player_id,nick,day,misses,win,secs,created_at&limit=20000');
@@ -533,7 +561,7 @@ function renderRank(){
     const by={};src.forEach(r=>{const o=by[r.player_id]||(by[r.player_id]={player_id:r.player_id,p:0,n:0,w:0});o.p+=pts(r);o.n++;if(r.win)o.w++});
     list=Object.values(by).sort((a,b)=>(b.p-a.p)||(b.w-a.w));
   }
-  const top=nick()?`<p class="note">Juegas como <b>${esc(nick())}</b> · <button class="tab" id="nEdit" style="min-height:32px">Cambiar apodo</button></p>`:`<p><button class="btn main" id="nEdit">Elegir apodo</button></p>`;
+  const top=nick()?`<p class="note">Juegas como <b>${esc(nick())}</b> · <button class="tab" id="nEdit" style="min-height:32px">Cerrar sesión</button></p>`:`<p><button class="btn main" id="nEdit">Crear cuenta o entrar</button></p>`;
   const win=lastWinner(t,names);
   const banner=win?`<div class="grp g0" style="color:#16323a;text-align:center;font-weight:800">🏆 Ganador de la semana pasada: ${win}</div>`:'';
   const head=top+banner+(rankMode==='week'?`<p class="note">Semana del ${dayDate(weekStart(t)).toLocaleDateString('es',{day:'numeric',month:'long'})} · se reinicia cada lunes</p>`:'');
@@ -546,7 +574,7 @@ function renderRank(){
     }
     return `<div class="rk${me?' me':''}"><span class="pos">${i+1}</span><span><span class="nm">${name}</span><small>${x.w} de ${x.n} resueltos</small></span><span class="pt">${x.p}</span></div>`;
   }).join('');
-  $('#nEdit').onclick=()=>{askNick();}
+  $('#nEdit').onclick=()=>{if(nick()){store.set('auth',null);ME=PID;toast('Sesión cerrada');askNick(true)}else askNick()}
 }
 $('#tRank').onclick=()=>{setTab('#tRank');openSheet('#sRank');renderRank();loadRank()};
 function setRank(m){rankMode=m;[['today','#rToday'],['week','#rWeek'],['all','#rAll']].forEach(([k,id])=>$(id).setAttribute('aria-pressed',k===m));renderRank()}
@@ -565,7 +593,7 @@ function lastWinner(t,names){
   try{
     if(SB_URL.startsWith('__'))throw 0;
     SB=true;
-    await loadRank();if(rankState==='on'&&nick())syncLocal();if(store.get('medals',null)==null)store.set('medals',myMedals().got);
+    await loadRank();if(rankState==='on'&&nick()){applyServerLock();syncLocal()}if(store.get('medals',null)==null)store.set('medals',myMedals().got);
   }catch(e){rankState='off';renderRank()}
 })();
 
@@ -647,7 +675,7 @@ $('#sMine').onclick=()=>setStats('mine');$('#sGroup').onclick=()=>setStats('grou
 $('#tStats').onclick=()=>{setTab('#tStats');openSheet('#sStats');renderStats();loadRank().then(()=>{if($('#sStats').classList.contains('on'))renderStats()})};
 
 playDay(todayIdx());
-if(!nick())askNick();
+if(!nick())askNick(false);
 else if(!store.get('seen',false)){store.set('seen',true);openSheet('#sHelp')}
 }
 </script>
